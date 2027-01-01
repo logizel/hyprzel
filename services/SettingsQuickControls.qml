@@ -168,6 +168,10 @@ Singleton {
             { displayName: Translation.tr("Horizontal"), icon: "swap_horiz", value: "horizontal" },
             { displayName: Translation.tr("Vertical"), icon: "swap_vert", value: "vertical" }
         ]),
+        "desktop:Pixel clock size": root.optionSlider("background.widgets.clock.pixel.font.size", 50, 200, [100], false),
+        "desktop:Pixel clock weight": root.optionSlider("background.widgets.clock.pixel.font.weight", 100, 1000, [1000], false),
+        "desktop:Pixel clock width": root.optionSlider("background.widgets.clock.pixel.font.width", 25, 150, [100], false),
+        "desktop:Pixel clock roundness": root.optionSlider("background.widgets.clock.pixel.font.roundness", 0, 100, [], false),
         "desktop:Clock/Quote/Enable": root.optionSwitch("background.widgets.clock.quote.enable"),
         "desktop:Follow Clock Font": root.optionSwitch("background.widgets.clock.quote.followClock"),
         "desktop:Custom Image/Enable": root.optionSwitch("background.widgets.customImage.enable"),

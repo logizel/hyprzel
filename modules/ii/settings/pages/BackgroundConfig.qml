@@ -992,6 +992,64 @@ ContentPage {
                             }
                         ]
                     }
+                    ConfigComboBox {
+                        Layout.fillWidth: true
+                        buttonIcon: "font_download"
+                        text: Translation.tr("Font family")
+                        fieldWidth: 260
+                        fixedWidth: true
+                        searchable: true
+                        model: SystemAppearance.fontOptions(Config.options.background.widgets.clock.pixel.font.family)
+                        currentValue: Config.options.background.widgets.clock.pixel.font.family
+                        onSelected: newValue => { Config.options.background.widgets.clock.pixel.font.family = newValue }
+                    }
+                    ConfigSlider {
+                        text: Translation.tr("Size (%)")
+                        value: Config.options.background.widgets.clock.pixel.font.size
+                        usePercentTooltip: false
+                        buttonIcon: "format_size"
+                        from: 50
+                        to: 200
+                        stopIndicatorValues: [100]
+                        onMoved: {
+                            Config.options.background.widgets.clock.pixel.font.size = Math.round(value);
+                        }
+                    }
+                    ConfigSlider {
+                        text: Translation.tr("Font weight")
+                        value: Config.options.background.widgets.clock.pixel.font.weight
+                        usePercentTooltip: false
+                        buttonIcon: "format_bold"
+                        from: 100
+                        to: 1000
+                        stopIndicatorValues: [1000]
+                        onMoved: {
+                            Config.options.background.widgets.clock.pixel.font.weight = Math.round(value);
+                        }
+                    }
+                    ConfigSlider {
+                        text: Translation.tr("Font width")
+                        value: Config.options.background.widgets.clock.pixel.font.width
+                        usePercentTooltip: false
+                        buttonIcon: "fit_width"
+                        from: 25
+                        to: 150
+                        stopIndicatorValues: [100]
+                        onMoved: {
+                            Config.options.background.widgets.clock.pixel.font.width = Math.round(value);
+                        }
+                    }
+                    ConfigSlider {
+                        text: Translation.tr("Font roundness")
+                        value: Config.options.background.widgets.clock.pixel.font.roundness
+                        usePercentTooltip: false
+                        buttonIcon: "line_curve"
+                        from: 0
+                        to: 100
+                        onMoved: {
+                            Config.options.background.widgets.clock.pixel.font.roundness = Math.round(value);
+                        }
+                    }
                 }
             }
 

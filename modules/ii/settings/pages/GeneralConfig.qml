@@ -122,6 +122,7 @@ ContentPage {
                     onSelected: newValue => SystemAppearance.setFont("ui", newValue, SystemAppearance.fontSize)
                 }
                 ConfigSpinBox {
+                    id: systemFontSizeBox
                     icon: "format_size"
                     text: Translation.tr("System font size")
                     value: SystemAppearance.fontSize
@@ -134,7 +135,7 @@ ContentPage {
                 }
                 ConfigComboBox {
                     Layout.fillWidth: true
-                    buttonIcon: "terminal"
+                    buttonIcon: "code"
                     text: Translation.tr("Monospace font")
                     fieldWidth: 260
                     fixedWidth: true
@@ -144,6 +145,7 @@ ContentPage {
                     onSelected: newValue => SystemAppearance.setFont("mono", newValue, SystemAppearance.monoSize)
                 }
                 ConfigSpinBox {
+                    id: monoFontSizeBox
                     icon: "format_size"
                     text: Translation.tr("Monospace font size")
                     value: SystemAppearance.monoSize
@@ -154,6 +156,37 @@ ContentPage {
                         if (value !== SystemAppearance.monoSize) SystemAppearance.setFont("mono", SystemAppearance.monoFamily, value)
                     }
                 }
+                ConfigComboBox {
+                    Layout.fillWidth: true
+                    buttonIcon: "terminal"
+                    text: Translation.tr("Terminal font")
+                    fieldWidth: 260
+                    fixedWidth: true
+                    searchable: true
+                    model: SystemAppearance.toOptions(SystemAppearance.terminalFonts)
+                    currentValue: SystemAppearance.terminalFamily
+                    onSelected: newValue => SystemAppearance.setFont("terminal", newValue, SystemAppearance.terminalSize)
+                }
+                ConfigSpinBox {
+                    id: terminalFontSizeBox
+                    icon: "format_size"
+                    text: Translation.tr("Terminal font size")
+                    value: SystemAppearance.terminalSize
+                    from: 6
+                    to: 30
+                    stepSize: 1
+                    onValueChanged: {
+                        if (value !== SystemAppearance.terminalSize) SystemAppearance.setFont("terminal", SystemAppearance.terminalFamily, value)
+                    }
+                }
+            }
+
+            // The spin box loses its binding, so sizes read later are set here
+            Connections {
+                target: SystemAppearance
+                function onFontSizeChanged() { systemFontSizeBox.value = SystemAppearance.fontSize }
+                function onMonoSizeChanged() { monoFontSizeBox.value = SystemAppearance.monoSize }
+                function onTerminalSizeChanged() { terminalFontSizeBox.value = SystemAppearance.terminalSize }
             }
         }
 

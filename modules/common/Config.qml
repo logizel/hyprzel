@@ -126,6 +126,7 @@ Singleton {
                     property string monospace: "JetBrains Mono NF"
                     property string reading: "Readex Pro"
                     property string expressive: "Space Grotesk"
+                    property real scale: 1.0 // Follows the system font size, 1.0 is size 11
                 }
                 property JsonObject transparency: JsonObject {
                     property bool enable: false
@@ -332,6 +333,13 @@ Singleton {
                         }
                         property JsonObject pixel: JsonObject {
                             property string orientation: "vertical"
+                            property JsonObject font: JsonObject {
+                                property string family: "Google Sans Flex"
+                                property real weight: 1000
+                                property real width: 100
+                                property real roundness: 0
+                                property real size: 100 // Percent of the default clock size
+                            }
                         }
                         property JsonObject quote: JsonObject {
                             property bool enable: false

@@ -159,6 +159,7 @@ QtObject {
         "desktop:Clock auto colors": { type: "switch", get: () => Config.options.background.widgets.clock.color === "", set: v => { Config.options.background.widgets.clock.color = v ? "" : "primary"; } },
         "desktop:Clock color": { type: "select", get: () => Config.options.background.widgets.clock.color, set: v => { Config.options.background.widgets.clock.color = v; }, get options() { return ["primary", "secondary", "tertiary", "primaryContainer", "secondaryContainer", "tertiaryContainer", "layer1", "layer0"].map(name => ({ value: name, color: Appearance.getColorFromName(name) })); } },
         "desktop:Clock font family": { type: "select", get: () => Config.options.background.widgets.clock.digital.font.family, set: v => { Config.options.background.widgets.clock.digital.font.family = v; }, get options() { return SystemAppearance.fontOptions(Config.options.background.widgets.clock.digital.font.family); } },
+        "desktop:Pixel clock font": { type: "select", get: () => Config.options.background.widgets.clock.pixel.font.family, set: v => { Config.options.background.widgets.clock.pixel.font.family = v; }, get options() { return SystemAppearance.fontOptions(Config.options.background.widgets.clock.pixel.font.family); } },
         "desktop:Minute hand": { type: "select", get: () => Config.options.background.widgets.clock.cookie.minuteHandStyle, set: v => { Config.options.background.widgets.clock.cookie.minuteHandStyle = v; }, options: [{ displayName: "", icon: "block", value: "hide" }, { displayName: Translation.tr("Classic"), icon: "show_chart", value: "classic" }, { displayName: Translation.tr("Thin"), icon: "horizontal_rule", value: "thin" }, { displayName: Translation.tr("Medium"), icon: "remove", value: "medium" }, { displayName: Translation.tr("Bold"), icon: "format_bold", value: "bold" }] },
         "desktop:Daily clock variant": { type: "select", get: () => Config.options.background.widgets.clock.daily.variant, set: v => { Config.options.background.widgets.clock.daily.variant = v; }, options: [{ displayName: Translation.tr("Badge"), icon: "cookie", value: "badge" }, { displayName: Translation.tr("Morning"), icon: "wb_twilight", value: "morning" }, { displayName: Translation.tr("Script"), icon: "draw", value: "script" }, { displayName: Translation.tr("Bold"), icon: "format_bold", value: "bold" }] },
         "desktop:Quote text": { type: "text", get: () => Config.options.background.widgets.clock.quote.text, set: v => { Config.options.background.widgets.clock.quote.text = v; } },
@@ -217,6 +218,8 @@ QtObject {
         "general:Cursor theme": { type: "select", get: () => SystemAppearance.cursorTheme, set: v => SystemAppearance.setCursor(v, SystemAppearance.cursorSize), get options() { return SystemAppearance.toOptions(SystemAppearance.cursorThemes); } },
         "general:System font": { type: "select", get: () => SystemAppearance.fontFamily, set: v => SystemAppearance.setFont("ui", v, SystemAppearance.fontSize), get options() { return SystemAppearance.toOptions(SystemAppearance.fonts); } },
         "general:Monospace font": { type: "select", get: () => SystemAppearance.monoFamily, set: v => SystemAppearance.setFont("mono", v, SystemAppearance.monoSize), get options() { return SystemAppearance.toOptions(SystemAppearance.fonts); } },
+        "general:Terminal font": { type: "select", get: () => SystemAppearance.terminalFamily, set: v => SystemAppearance.setFont("terminal", v, SystemAppearance.terminalSize), get options() { return SystemAppearance.toOptions(SystemAppearance.terminalFonts); } },
+        "general:Terminal font size": { type: "spin", get: () => SystemAppearance.terminalSize, set: v => SystemAppearance.setFont("terminal", SystemAppearance.terminalFamily, v), from: 6, to: 30, stepSize: 1 },
         "general:Cursor size": { type: "spin", get: () => SystemAppearance.cursorSize, set: v => SystemAppearance.setCursor(SystemAppearance.cursorTheme, v), from: 16, to: 64, stepSize: 2 },
         "general:System font size": { type: "spin", get: () => SystemAppearance.fontSize, set: v => SystemAppearance.setFont("ui", SystemAppearance.fontFamily, v), from: 8, to: 20, stepSize: 1 },
         "general:Monospace font size": { type: "spin", get: () => SystemAppearance.monoSize, set: v => SystemAppearance.setFont("mono", SystemAppearance.monoFamily, v), from: 8, to: 20, stepSize: 1 },
@@ -557,7 +560,12 @@ QtObject {
         },
         {
             page: Translation.tr("Desktop"), title: Translation.tr("Pixel clock"), when: "clockpixel", icon: "grid_view", cards: [
-                { type: "select", key: "desktop:Pixel clock orientation", title: Translation.tr("Orientation"), icon: "screen_rotation" }
+                { type: "select", key: "desktop:Pixel clock orientation", title: Translation.tr("Orientation"), icon: "screen_rotation" },
+                { type: "combo", key: "desktop:Pixel clock font", title: Translation.tr("Font family"), icon: "font_download" },
+                { type: "slider", key: "desktop:Pixel clock size", title: Translation.tr("Size (%)"), icon: "format_size", percent: false },
+                { type: "slider", key: "desktop:Pixel clock weight", title: Translation.tr("Weight"), icon: "format_bold", percent: false },
+                { type: "slider", key: "desktop:Pixel clock width", title: Translation.tr("Width"), icon: "width", percent: false },
+                { type: "slider", key: "desktop:Pixel clock roundness", title: Translation.tr("Roundness"), icon: "rounded_corner", percent: false }
             ]
         },
         {
@@ -612,10 +620,12 @@ QtObject {
                 { type: "toggle", key: "general:Prevent Breeze icon override", title: Translation.tr("Prevent Breeze override"), icon: "shield", kw: "icons kde breeze kmyc" },
                 { type: "combo", key: "general:Cursor theme", title: Translation.tr("Cursor theme"), icon: "mouse" },
                 { type: "combo", key: "general:System font", title: Translation.tr("System font"), icon: "text_fields", kw: "typography" },
-                { type: "combo", key: "general:Monospace font", title: Translation.tr("Monospace font"), icon: "terminal", kw: "terminal code" },
+                { type: "combo", key: "general:Monospace font", title: Translation.tr("Monospace font"), icon: "code", kw: "code editor" },
+                { type: "combo", key: "general:Terminal font", title: Translation.tr("Terminal font"), icon: "terminal", kw: "terminal kitty foot" },
                 { type: "spin", key: "general:Cursor size", title: Translation.tr("Cursor size"), icon: "ads_click" },
                 { type: "spin", key: "general:System font size", title: Translation.tr("System font size"), icon: "format_size" },
-                { type: "spin", key: "general:Monospace font size", title: Translation.tr("Mono font size"), icon: "format_size" }
+                { type: "spin", key: "general:Monospace font size", title: Translation.tr("Mono font size"), icon: "format_size" },
+                { type: "spin", key: "general:Terminal font size", title: Translation.tr("Terminal font size"), icon: "format_size", kw: "terminal kitty foot" }
             ]
         },
         {

@@ -258,15 +258,16 @@ Singleton {
             })
         }
         property QtObject pixelSize: QtObject {
-            property int smallest: 10
-            property int smaller: 12
-            property int smallie: 13
-            property int small: 15
-            property int normal: 16
-            property int large: 17
-            property int larger: 19
-            property int huge: 22
-            property int hugeass: 23
+            readonly property real scale: Config.options.appearance.fonts.scale
+            property int smallest: Math.round(10 * scale)
+            property int smaller: Math.round(12 * scale)
+            property int smallie: Math.round(13 * scale)
+            property int small: Math.round(15 * scale)
+            property int normal: Math.round(16 * scale)
+            property int large: Math.round(17 * scale)
+            property int larger: Math.round(19 * scale)
+            property int huge: Math.round(22 * scale)
+            property int hugeass: Math.round(23 * scale)
             property int title: huge
         }
     }

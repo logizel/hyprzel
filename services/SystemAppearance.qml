@@ -97,6 +97,7 @@ Singleton {
     property var iconThemes: []
     property var cursorThemes: []
     property var fonts: []
+    property var terminalFonts: []
 
     property string iconTheme: ""
     property string cursorTheme: ""
@@ -105,6 +106,8 @@ Singleton {
     property int fontSize: 11
     property string monoFamily: ""
     property int monoSize: 11
+    property string terminalFamily: ""
+    property int terminalSize: 11
 
     function toOptions(list) {
         return list.map(name => ({ displayName: name, value: name }))
@@ -120,6 +123,7 @@ Singleton {
         iconsProc.running = true
         cursorsProc.running = true
         fontsProc.running = true
+        terminalFontsProc.running = true
         currentProc.running = true
     }
 
@@ -201,15 +205,38 @@ Singleton {
         root.run(["--set-cursor", name, String(size)])
     }
 
+    // role: "ui" (apps and the shell), "mono" (code in apps and the shell) or "terminal"
     function setFont(role, family, size) {
-        if (role === "mono") {
+        const shellFonts = Config.options.appearance.fonts
+        if (role === "terminal") {
+            root.terminalFamily = family
+            root.terminalSize = size
+        } else if (role === "mono") {
             root.monoFamily = family
             root.monoSize = size
+            shellFonts.monospace = family
         } else {
             root.fontFamily = family
             root.fontSize = size
+            for (const key of ["main", "numbers", "title", "reading", "expressive"]) shellFonts[key] = family
+            // Limited so the text still fits the bar
+            shellFonts.scale = Math.max(0.8, Math.min(1.3, size / 11))
         }
-        root.run(["--set-font", role, family, String(size)])
+        root.pendingFonts = Object.assign({}, root.pendingFonts, { [role]: [family, String(size)] })
+        fontApplyTimer.restart()
+    }
+
+    // Quick changes are merged, otherwise parallel runs could leave an older size behind
+    property var pendingFonts: ({})
+
+    Timer {
+        id: fontApplyTimer
+        interval: 250
+        onTriggered: {
+            const pending = root.pendingFonts
+            root.pendingFonts = ({})
+            for (const role in pending) root.run(["--set-font", role].concat(pending[role]))
+        }
     }
 
     function lines(text) {
@@ -241,6 +268,14 @@ Singleton {
     }
 
     Process {
+        id: terminalFontsProc
+        command: ["bash", root.scriptPath, "--list-terminal-fonts"]
+        stdout: StdioCollector {
+            onStreamFinished: root.terminalFonts = root.lines(text)
+        }
+    }
+
+    Process {
         id: currentProc
         command: ["bash", root.scriptPath, "--get"]
         stdout: StdioCollector {
@@ -251,10 +286,18 @@ Singleton {
                     if (root.startupIconTheme === "") root.startupIconTheme = data.icons
                     root.cursorTheme = data.cursor
                     root.cursorSize = data.cursorSize
-                    root.fontFamily = data.fontFamily
-                    root.fontSize = data.fontSize
-                    root.monoFamily = data.monoFamily
-                    root.monoSize = data.monoSize
+                    if (!root.pendingFonts.ui) {
+                        root.fontFamily = data.fontFamily
+                        root.fontSize = data.fontSize
+                    }
+                    if (!root.pendingFonts.mono) {
+                        root.monoFamily = data.monoFamily
+                        root.monoSize = data.monoSize
+                    }
+                    if (!root.pendingFonts.terminal) {
+                        root.terminalFamily = data.terminalFamily
+                        root.terminalSize = data.terminalSize
+                    }
                 } catch (e) {
                     console.log("Failed to read system appearance:", e)
                 }

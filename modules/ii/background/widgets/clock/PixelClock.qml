@@ -17,8 +17,11 @@ Item {
     property real originX: 0
     property real originY: 0
 
-    implicitWidth: isVertical ? 276 : 420
-    implicitHeight: isVertical ? 252 + 12 : 150
+    readonly property var fontOptions: Config.options.background.widgets.clock.pixel.font
+    readonly property real sizeScale: fontOptions.size / 100
+
+    implicitWidth: (isVertical ? 276 : 420) * sizeScale
+    implicitHeight: (isVertical ? 252 + 12 : 150) * sizeScale
 
     readonly property string glyphTopLeft: DateTime.digitH0
     readonly property string glyphTopRight: DateTime.digitH1
@@ -41,6 +44,28 @@ Item {
     readonly property real pos1Y: isVertical ? root.height * -0.04 : root.height * 0.05
     readonly property real pos2Y: isVertical ? root.height * 0.42 : root.height * 0.05
     readonly property real pos3Y: isVertical ? root.height * 0.42  : root.height * 0.05
+
+    // The layout is built around the digits of this font. Others sit higher or
+    // lower in their line, so they are moved to the same place to avoid clipping.
+    readonly property string layoutFont: "Google Sans Flex"
+    readonly property real digitShift: fontOptions.family === layoutFont ? 0 : digitCenter(layoutMetrics) - digitCenter(fontMetrics)
+
+    function digitCenter(metrics) {
+        const digit = metrics.tightBoundingRect("0")
+        return (metrics.ascent - metrics.descent) / 2 + digit.y + digit.height / 2
+    }
+
+    FontMetrics {
+        id: layoutMetrics
+        font.family: root.layoutFont
+        font.pixelSize: root.glyphSize
+    }
+
+    FontMetrics {
+        id: fontMetrics
+        font.family: root.fontOptions.family
+        font.pixelSize: root.glyphSize
+    }
 
     readonly property real colonX: root.pos1X + root.tileW + (root.pos2X - (root.pos1X + root.tileW)) / 2 - root.width * 0.03
     readonly property real colonDotSize: root.height * 0.2
@@ -75,13 +100,18 @@ Item {
         component GlyphTile: Text {
             width: root.tileW
             height: root.tileH
+            topPadding: Math.max(0, root.digitShift * 2)
+            bottomPadding: Math.max(0, -root.digitShift * 2)
             renderType: Text.CurveRendering
             font {
-                family: "Google Sans Flex"
-                weight: 1000
-                bold: true
+                family: root.fontOptions.family
+                weight: root.fontOptions.weight
                 pixelSize: root.glyphSize
-                variableAxes: ({ "wght": 1000 })
+                variableAxes: ({
+                    "wght": root.fontOptions.weight,
+                    "wdth": root.fontOptions.width,
+                    "ROND": root.fontOptions.roundness
+                })
             }
             horizontalAlignment: Text.AlignHCenter
             verticalAlignment: Text.AlignVCenter
