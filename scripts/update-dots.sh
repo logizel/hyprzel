@@ -42,6 +42,11 @@ main() {
         fail "could not install the update"
     fi
 
+    # Installed with install.sh: new packages and configs this version needs
+    if [ -f "$HOME/.local/state/hyprzel/manifest" ]; then
+        bash "$LIVE/install.sh" --update || echo "The shell is updated, but its packages and configs are not." >&2
+    fi
+
     killall qs 2>/dev/null || true
     sleep 0.5
     setsid qs -c hyprzel >/tmp/qs.log 2>&1 < /dev/null &

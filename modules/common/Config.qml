@@ -81,8 +81,8 @@ Singleton {
             property string panelFamily: "ii" // "ii", "waffle"
 
             property JsonObject policies: JsonObject {
-                property int ai: 1 // 0: No | 1: Yes | 2: Local
-                property int weeb: 1 // 0: No | 1: Open | 2: Closet
+                property int ai: 0 // 0: No | 1: Yes | 2: Local
+                property int weeb: 0 // 0: No | 1: Open | 2: Closet
             }
 
             property JsonObject ai: JsonObject {
@@ -108,12 +108,12 @@ Singleton {
             property JsonObject appearance: JsonObject {
                 property string uiBackground: "themed"
                 property bool extraBackgroundTint: true
-                property int fakeScreenRounding: 2 // 0: None | 1: Always | 2: When not fullscreen
+                property int fakeScreenRounding: 1 // 0: None | 1: Always | 2: When not fullscreen
                 property JsonObject icons: JsonObject {
-                    property string theme: "Tela"
+                    property string theme: "breeze"
                     property bool followScheme: true
                     property bool dynamicColor: true
-                    property bool preventBreezeOverride: true
+                    property bool preventBreezeOverride: false
                     property int keepGenerated: 6
                     property string lightVariant: "" // Optional explicit override, empty = auto
                     property string darkVariant: ""
@@ -123,13 +123,13 @@ Singleton {
                     property string numbers: "Google Sans Flex"
                     property string title: "Google Sans Flex"
                     property string iconNerd: "JetBrains Mono NF"
-                    property string monospace: "JetBrains Mono NF"
-                    property string reading: "Readex Pro"
-                    property string expressive: "Space Grotesk"
+                    property string monospace: "JetBrainsMono Nerd Font"
+                    property string reading: "Google Sans Flex"
+                    property string expressive: "Google Sans Flex"
                     property real scale: 1.0 // Follows the system font size, 1.0 is size 11
                 }
                 property JsonObject transparency: JsonObject {
-                    property bool enable: false
+                    property bool enable: true
                     property bool automatic: true
                     property real backgroundTransparency: 0.11
                     property real contentTransparency: 0.57
@@ -147,7 +147,7 @@ Singleton {
                     }
                 }
                 property JsonObject palette: JsonObject {
-                    property string type: "auto" // Allowed: auto, scheme-content, scheme-expressive, scheme-fidelity, scheme-fruit-salad, scheme-monochrome, scheme-neutral, scheme-rainbow, scheme-tonal-spot
+                    property string type: "scheme-content" // Allowed: auto, scheme-content, scheme-expressive, scheme-fidelity, scheme-fruit-salad, scheme-monochrome, scheme-neutral, scheme-rainbow, scheme-tonal-spot
                     property string accentColor: ""
                     property string namedScheme: "" // "" = from wallpaper. Allowed: any file name in scripts/colors/schemes (gruvbox)
                     property string namedSchemePrimary: ""
@@ -229,7 +229,7 @@ Singleton {
                         property bool naturalScroll: false
                         property bool disableWhileTyping: true
                         property bool clickfingerBehavior: false
-                        property real scrollFactor: 0.7
+                        property real scrollFactor: 1
                     }
                 }
                 property JsonObject misc: JsonObject {
@@ -250,7 +250,7 @@ Singleton {
             }
 
             property JsonObject settings: JsonObject {
-                property string style: "default" // default - minimal - dashboard
+                property string style: "dashboard" // default - minimal - dashboard
                 property real borderSize: 1
                 property real animationSpeed: 1
                 property string borderColor: "layer0Border"
@@ -276,7 +276,7 @@ Singleton {
                 property string splitSide: "left"
                 property bool showSnapLines: true
                 property JsonObject widgets: JsonObject {
-                    property bool blurWidgets: false
+                    property bool blurWidgets: true
                     property real blurRadius: 32
                     property JsonObject glass: JsonObject {
                         property bool enable: false
@@ -294,13 +294,13 @@ Singleton {
                     property JsonObject clock: JsonObject {
                         property bool enable: true
                         property bool showOnlyWhenLocked: false
-                        property string placementStrategy: "leastBusy" // "free", "leastBusy", "mostBusy"
-                        property real x: 100
-                        property real y: 100
-                        property real z: 0
-                        property string style: "cookie"        // Options: "cookie", "digital", "daily", "pixel"
+                        property string placementStrategy: "free" // "free", "leastBusy", "mostBusy"
+                        property real x: 1176
+                        property real y: 252
+                        property real z: 60
+                        property string style: "pixel"        // Options: "cookie", "digital", "daily", "pixel"
                         property string color: ""
-                        property string styleLocked: "cookie"  // Options: "cookie", "digital", "daily", "pixel"
+                        property string styleLocked: "pixel"  // Options: "cookie", "digital", "daily", "pixel"
                         property JsonObject cookie: JsonObject {
                             property bool aiStyling: false
                             property int sides: 14
@@ -348,11 +348,11 @@ Singleton {
                         }
                     }
                     property JsonObject weather: JsonObject {
-                        property bool enable: false
+                        property bool enable: true
                         property string placementStrategy: "free" // "free", "leastBusy", "mostBusy"
-                        property real x: 400
-                        property real y: 100
-                        property real z: 0
+                        property real x: 564
+                        property real y: 732
+                        property real z: 56
                         property string sizeMode: "1x3"
                         property bool expanded: false
                     }
@@ -366,12 +366,12 @@ Singleton {
                         property string sizeMode: "2x2"
                     }
                     property JsonObject worldClock: JsonObject {
-                        property bool enable: false
+                        property bool enable: true
                         property list<string> timezones: ["Australia/Sydney", "Asia/Tokyo", "Europe/London", "America/New_York"]
                         property string placementStrategy: "free"
-                        property real x: 400
-                        property real y: 100
-                        property real z: 0
+                        property real x: 1176
+                        property real y: 600
+                        property real z: 58
                         property string sizeMode: "2x2"
                         property bool vertical: false
                         property int clockCount: 4 
@@ -411,15 +411,15 @@ Singleton {
                     }
 
                     property JsonObject visualizer: JsonObject {
-                        property bool enable: false
+                        property bool enable: true
                         property string placementStrategy: "free"
                         property real x: 0
-                        property real y: 0
+                        property real y: 624
                         property real z: -1000
                         property string style: "bars" // "bars", "mirror", "aurora", "ring", "dots"
                         property string colorSource: "theme" // "theme", "cover"
                         property real sensitivity: 1
-                        property int height: 260 // mirror, aurora and dots
+                        property int height: 135 // mirror, aurora and dots
                         property int ringSize: 380
                     }
 
@@ -468,24 +468,24 @@ Singleton {
                     }
 
                     property JsonObject timers: JsonObject {
-                        property bool enable: false
+                        property bool enable: true
                         property string placementStrategy: "free"
-                        property real x: 400
-                        property real y: 100
-                        property real z: 0
+                        property real x: 24
+                        property real y: 732
+                        property real z: 61
                         property bool vertical: false
                     }
 
                     property JsonObject media: JsonObject {
-                        property bool enable: false
+                        property bool enable: true
                         property bool showControls: true
                         property bool showLyrics: false
                         property bool showTitles: true
                         property string backgroundShape: "Cookie4Sided"
                         property string placementStrategy: "free" // "free", "leastBusy", "mostBusy"
-                        property real x: 800
-                        property real y: 500
-                        property real z: 0
+                        property real x: 24
+                        property real y: 600
+                        property real z: 62
                         property string sizeMode: "1x3" 
                     }
 
@@ -515,16 +515,16 @@ Singleton {
                 property string centeredWallpaperColor: "primaryContainer"
                 property bool centeredWallpaperOnlyWhenLocked: false
                 property string centeredWallpaperImage: ""
-                property string wallpaperAnimation: "magic"
+                property string wallpaperAnimation: "random"
                 property bool enableWallpaperPreview: false
                 property string thumbnailPath: ""
                 property bool hideWhenFullscreen: true
                 property JsonObject parallax: JsonObject {
                     property bool vertical: false
                     property bool autoVertical: false
-                    property bool enableWorkspace: true
-                    property real workspaceZoom: 1.0 // Relative to wallpaper size
-                    property bool enableSidebar: true
+                    property bool enableWorkspace: false
+                    property real workspaceZoom: 1.07 // Relative to wallpaper size
+                    property bool enableSidebar: false
                     property real widgetsFactor: 1.2
                 }
             }
@@ -545,10 +545,10 @@ Singleton {
                 property bool followFrameColor: false
                 property bool centerOnlyReserveFrame: false
                 property bool bottom: false // Instead of top
-                property int cornerStyle: 0 // 0: Hug | 1: Float | 2: Plain rectangle | 3: M3 | 4: M3 Hug | 5: Panel | 6: Split Hug
+                property int cornerStyle: 3 // 0: Hug | 1: Float | 2: Plain rectangle | 3: M3 | 4: M3 Hug | 5: Panel | 6: Split Hug
                 property string groupColor: "layer1"
                 property bool floatStyleShadow: true // Show shadow behind bar when cornerStyle == 1 (Float)
-                property string borderless: "pills"
+                property string borderless: "transparent"
                 property list<var> widgetStyles: []
                 property string topLeftIcon: "spark" // Options: "distro" or any icon name in ~/.config/quickshell/ii/assets/icons
                 property bool showBackground: true
@@ -557,7 +557,7 @@ Singleton {
                 property JsonObject resources: JsonObject {
                     property string style: "filled"
                     property bool showValue: false
-                    property bool alwaysShowSwap: false
+                    property bool alwaysShowSwap: true
                     property bool alwaysShowCpu: true
                     property bool alwaysShowCpuTemp: false
                     property bool alwaysShowDisk: false
@@ -568,8 +568,8 @@ Singleton {
                 }
 
                 property JsonObject aiUsage: JsonObject {
-                    property bool claudeEnabled: true
-                    property bool codexEnabled: true
+                    property bool claudeEnabled: false
+                    property bool codexEnabled: false
                     property int tokenLimit: 1000000
                     property int updateInterval: 60
                 }
@@ -586,38 +586,38 @@ Singleton {
                 }
 
                 property JsonObject layouts: JsonObject {
-                    property list<string> leftLayout: ["launcherButton", "workspaces", "activeWindow"]
+                    property list<string> leftLayout: ["workspaces", "activeWindow"]
                     property list<string> middleLayout: ["clockWidget"]
-                    property list<string> rightLayout: ["sysTray", "utilButtons", "systemIcons", "powerButton"]
+                    property list<string> rightLayout: ["visualizer", "networkSpeed", "resources", "utilButtons", "batteryIndicator", "powerButton"]
                 }
                 
                 property list<string> screenList: [] // List of names, like "eDP-1", find out with 'hyprctl monitors' command
                 property JsonObject battery: JsonObject {
-                    property string style: "bar"
-                    property bool showPercentage: true
+                    property string style: "ios"
+                    property bool showPercentage: false
                     property bool showCharging: true
                 }
                 property JsonObject utilButtons: JsonObject {
                     property bool showScreenSnip: true
-                    property bool showColorPicker: true
+                    property bool showColorPicker: false
                     property bool showMicToggle: false
                     property bool showKeyboardToggle: false
                     property bool showWallpaperToggle: true
                     property bool showDarkModeToggle: false
                     property bool showPerformanceProfileToggle: false
-                    property bool showScreenRecord: false       
+                    property bool showScreenRecord: true
                     property bool isRecording: false
                 }
 
                 property JsonObject workspaces: JsonObject {
                     property bool monochromeIcons: true
                     property int shown: 10
-                    property bool showAppIcons: false
+                    property bool showAppIcons: true
                     property string indicatorStyle: "dot" // "dot" or "icon"
                     property string style: "default" // "default", "gnome", "dots", "ticks"
-                    property bool alwaysShowNumbers: true
+                    property bool alwaysShowNumbers: false
                     property int showNumberDelay: 300 // milliseconds
-                    property list<string> numberMap: ["1", "2"] // Characters to show instead of numbers on workspace indicator
+                    property list<string> numberMap: [] // Characters to show instead of numbers on workspace indicator
                     property bool useNerdFont: false
                 }
                 property JsonObject weather: JsonObject {
@@ -643,7 +643,7 @@ Singleton {
                     property bool onlyTitle: false
                     property int maxWidth: 280
                     property int minWidth: 100
-                    property bool showLyrics: false
+                    property bool showLyrics: true
                 }
             }
 
@@ -664,7 +664,7 @@ Singleton {
 
             property JsonObject conflictKiller: JsonObject {
                 property bool autoKillNotificationDaemons: false
-                property bool autoKillTrays: false
+                property bool autoKillTrays: true
             }
 
             property JsonObject crosshair: JsonObject {
@@ -694,7 +694,7 @@ Singleton {
                 property bool monochromeIcons: true
                 property real height: 60
                 property real magnification: 1.2
-                property bool magnify: false
+                property bool magnify: true
                 property real hoverRegionHeight: 2
                 property bool pinnedOnStartup: false
                 property bool hoverToReveal: true // When false, only reveals on empty workspace
@@ -747,7 +747,7 @@ Singleton {
 
             property JsonObject light: JsonObject {
                 property JsonObject night: JsonObject {
-                    property bool automatic: true
+                    property bool automatic: false
                     property string from: "19:00" // Format: "HH:mm", 24-hour time
                     property string to: "06:30"   // Format: "HH:mm", 24-hour time
                     property int colorTemperature: 5000
@@ -789,7 +789,7 @@ Singleton {
 
             property JsonObject notifications: JsonObject {
                 property int timeout: 7000
-                property string position: "top_right"
+                property string position: "top_center"
             }
 
             property JsonObject osd: JsonObject {
@@ -852,7 +852,7 @@ Singleton {
             property JsonObject tray: JsonObject {
                 property bool monochromeIcons: true
                 property bool showItemId: false
-                property bool invertPinnedItems: true // Makes the below a whitelist for the tray and blacklist for the pinned area
+                property bool invertPinnedItems: false // Makes the below a whitelist for the tray and blacklist for the pinned area
                 property list<var> pinnedItems: [ "Fcitx" ]
                 property bool filterPassive: true
             }
@@ -924,7 +924,7 @@ Singleton {
                 }
                 property JsonObject media: JsonObject {
                     property bool enable: true
-                    property bool artColors: false
+                    property bool artColors: true
                     property string artShape: "Oval"
                     property bool showLyrics: true
                     property bool shapeArt: false
@@ -959,23 +959,27 @@ Singleton {
                 property JsonObject quickToggles: JsonObject {
                     property string style: "android" // Options: classic, android
                     property JsonObject android: JsonObject {
-                        property int columns: 5
+                        property int columns: 4
                         property list<var> toggles: [
-                            { "size": 2, "type": "network" },
-                            { "size": 2, "type": "bluetooth"  },
-                            { "size": 1, "type": "idleInhibitor" },
-                            { "size": 1, "type": "mic" },
-                            { "size": 2, "type": "audio" },
-                            { "size": 2, "type": "nightLight" }
+                            {"size": 2, "type": "network"},
+                            {"size": 2, "type": "bluetooth"},
+                            {"size": 1, "type": "audio"},
+                            {"size": 1, "type": "nightLight"},
+                            {"size": 1, "type": "mic"},
+                            {"size": 1, "type": "musicRecognition"},
+                            {"size": 1, "type": "colorPicker"},
+                            {"size": 1, "type": "easyEffects"},
+                            {"size": 1, "type": "darkMode"},
+                            {"size": 1, "type": "idleInhibitor"}
                         ]
                     }
                 }
 
                 property JsonObject quickSliders: JsonObject {
                     property bool enable: true
-                    property bool showMic: false
-                    property bool showVolume: true
-                    property bool showBrightness: true
+                    property bool showMic: true
+                    property bool showVolume: false
+                    property bool showBrightness: false
                 }
             }
 
@@ -997,14 +1001,14 @@ Singleton {
             }
 
             property JsonObject sounds: JsonObject {
-                property bool battery: false
-                property bool pomodoro: false
+                property bool battery: true
+                property bool pomodoro: true
                 property string theme: "freedesktop"
             }
 
             property JsonObject time: JsonObject {
                 // https://doc.qt.io/qt-6/qtime.html#toString
-                property string format: "hh:mm"
+                property string format: "h:mm AP"
                 property bool showDate: true
                 property string shortDateFormat: "dd/MM"
                 property string dateWithYearFormat: "dd/MM/yyyy"
@@ -1027,7 +1031,7 @@ Singleton {
             
             property JsonObject wallpaperSelector: JsonObject {
                 property bool useSystemFileDialog: false
-                property bool showBlurBackground: false
+                property bool showBlurBackground: true
                 property bool showHomePath: true
                 property string userPath: "" // This can be set to any path and it will show up as a quick access in the wallpaper selector"
                 property string liveWallpapersPath: ""

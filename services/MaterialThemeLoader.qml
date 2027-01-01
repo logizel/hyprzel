@@ -71,6 +71,18 @@ Singleton {
         }
     }
 
+    // On the first start the colors are still being generated, and a file that
+    // does not exist yet cannot be watched
+    Timer {
+        id: retryTimer
+        property int triesLeft: 30
+        interval: 2000
+        onTriggered: {
+            triesLeft--
+            themeFileView.reload()
+        }
+    }
+
     FileView {
         id: themeFileView
         path: Qt.resolvedUrl(root.filePath)
@@ -83,6 +95,9 @@ Singleton {
             const fileContent = themeFileView.text()
             root.applyColors(fileContent)
         }
-        onLoadFailed: root.resetFilePathNextTime();
+        onLoadFailed: {
+            root.resetFilePathNextTime();
+            if (retryTimer.triesLeft > 0) retryTimer.start()
+        }
     }
 }

@@ -1,0 +1,8 @@
+# Python packages for the color, widget placement and Hyprland settings scripts
+google-auth==2.49.1
+kde-material-you-colors==1.10.1
+materialyoucolor==2.0.10
+numpy==2.2.2
+opencv-contrib-python-headless==4.12.0.88
+pillow==11.1.0
+requests==2.33.1
