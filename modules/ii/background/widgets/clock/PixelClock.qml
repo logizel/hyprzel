@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import QtQuick.Layouts
+import QtQuick.Shapes
 import Qt5Compat.GraphicalEffects
 import qs
 import qs.services
@@ -71,16 +72,6 @@ Item {
     readonly property real colonDotSize: root.height * 0.2
     readonly property real colonGap: root.height * 0.04
 
-    function ringSamples(count, radius) {
-        let pts = [{ dx: 0, dy: 0 }]
-        for (let i = 0; i < count; i++) {
-            const a = (i / count) * Math.PI * 2
-            pts.push({ dx: Math.cos(a) * radius, dy: Math.sin(a) * radius })
-        }
-        return pts
-    }
-    readonly property var fringeSamples: ringSamples(16, fringeSize)
-
     property bool blurWidgets: Config.options.background.widgets.blurWidgets
 
     StyledDropShadow {
@@ -117,6 +108,33 @@ Item {
             verticalAlignment: Text.AlignVCenter
         }
 
+        // Cuts the gap around a digit. One rounded stroke keeps sharp corners smooth.
+        component GlyphPunch: Shape {
+            id: punch
+            required property GlyphTile tile
+            preferredRendererType: Shape.CurveRenderer
+
+            FontMetrics {
+                id: punchMetrics
+                font: punch.tile.font
+            }
+
+            ShapePath {
+                fillColor: "black"
+                strokeColor: "black"
+                strokeWidth: root.fringeSize * 2
+                joinStyle: ShapePath.RoundJoin
+                fillRule: ShapePath.WindingFill
+                PathText {
+                    x: punch.tile.x + (punch.tile.width - punch.tile.contentWidth) / 2
+                    // PathText puts the top of the ink at y, not the top of the line
+                    y: punch.tile.y + punch.tile.baselineOffset + punchMetrics.tightBoundingRect(punch.tile.text).y
+                    text: punch.tile.text
+                    font: punch.tile.font
+                }
+            }
+        }
+
         Item {
             id: tileAFace
             anchors.fill: parent
@@ -132,17 +150,9 @@ Item {
             id: tileAPunch
             anchors.fill: parent
             visible: false
-            Repeater {
-                model: root.fringeSamples
-                Item {
-                    id: punchA
-                    required property var modelData
-                    anchors.fill: parent
-                    GlyphTile { x: root.pos1X + punchA.modelData.dx; y: root.pos1Y + punchA.modelData.dy; text: root.glyphTopRight; color: "black" }
-                    GlyphTile { x: root.pos2X + punchA.modelData.dx; y: root.pos2Y + punchA.modelData.dy; text: root.glyphBottomLeft; color: "black" }
-                    GlyphTile { x: root.pos3X + punchA.modelData.dx; y: root.pos3Y + punchA.modelData.dy; text: root.glyphBottomRight; color: "black" }
-                }
-            }
+            GlyphPunch { tile: tileBGlyph }
+            GlyphPunch { tile: tileCGlyph }
+            GlyphPunch { tile: tileDGlyph }
         }
         OpacityMask {
             id: shapeA
@@ -180,6 +190,7 @@ Item {
             anchors.fill: parent
             visible: false
             GlyphTile {
+                id: tileBGlyph
                 x: root.pos1X
                 y: root.pos1Y
                 text: root.glyphTopRight
@@ -190,16 +201,8 @@ Item {
             id: tileBPunch
             anchors.fill: parent
             visible: false
-            Repeater {
-                model: root.fringeSamples
-                Item {
-                    id: punchB
-                    required property var modelData
-                    anchors.fill: parent
-                    GlyphTile { x: root.pos2X + punchB.modelData.dx; y: root.pos2Y + punchB.modelData.dy; text: root.glyphBottomLeft; color: "black" }
-                    GlyphTile { x: root.pos3X + punchB.modelData.dx; y: root.pos3Y + punchB.modelData.dy; text: root.glyphBottomRight; color: "black" }
-                }
-            }
+            GlyphPunch { tile: tileCGlyph }
+            GlyphPunch { tile: tileDGlyph }
         }
         OpacityMask {
             id: shapeB
@@ -237,6 +240,7 @@ Item {
             anchors.fill: parent
             visible: false
             GlyphTile {
+                id: tileCGlyph
                 x: root.pos2X
                 y: root.pos2Y
                 text: root.glyphBottomLeft
@@ -247,15 +251,7 @@ Item {
             id: tileCPunch
             anchors.fill: parent
             visible: false
-            Repeater {
-                model: root.fringeSamples
-                Item {
-                    id: punchC
-                    required property var modelData
-                    anchors.fill: parent
-                    GlyphTile { x: root.pos3X + punchC.modelData.dx; y: root.pos3Y + punchC.modelData.dy; text: root.glyphBottomRight; color: "black" }
-                }
-            }
+            GlyphPunch { tile: tileDGlyph }
         }
         OpacityMask {
             id: shapeC
@@ -293,6 +289,7 @@ Item {
             anchors.fill: parent
             visible: false
             GlyphTile {
+                id: tileDGlyph
                 x: root.pos3X
                 y: root.pos3Y
                 text: root.glyphBottomRight
