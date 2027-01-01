@@ -78,7 +78,7 @@ Singleton {
         JsonAdapter {
             id: configOptionsJsonAdapter
 
-            property string panelFamily: "ii" // "ii", "waffle"
+            property string panelFamily: "ii" // Only "ii" exists
 
             property JsonObject policies: JsonObject {
                 property int ai: 0 // 0: No | 1: Yes | 2: Local
@@ -514,6 +514,7 @@ Singleton {
                 property int centeredWallpaperSize: 400
                 property string centeredWallpaperColor: "primaryContainer"
                 property bool centeredWallpaperOnlyWhenLocked: false
+                property bool centeredWallpaperShapeCycle: true // Scroll on it to change the shape
                 property string centeredWallpaperImage: ""
                 property string wallpaperAnimation: "random"
                 property bool enableWallpaperPreview: false

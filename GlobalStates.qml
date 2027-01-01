@@ -139,6 +139,17 @@ Singleton {
         barRefreshTimer.restart()
     }
 
+    function toggleDarkMode() {
+        const mode = Appearance.m3colors.darkmode ? "light" : "dark";
+        Quickshell.execDetached([Directories.wallpaperSwitchScriptPath, "--mode", mode, "--noswitch"]);
+    }
+
+    CompositorGlobalShortcut {
+        name: "toggleLightDark"
+        description: "Toggles light/dark mode"
+        onPressed: root.toggleDarkMode()
+    }
+
     CompositorGlobalShortcut {
         name: "workspaceNumber"
         description: "Hold to show workspace numbers, release to show icons"

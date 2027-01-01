@@ -85,10 +85,17 @@ Singleton {
         importedPresetsFolderModel.folder = Qt.resolvedUrl(root.importedDir)
     }
 
+    // The script explains the problem on its last line
+    function notifyFailure(title, errorText) {
+        const reason = errorText.trim().split("\n").pop().replace(/^Error: /, "")
+        Quickshell.execDetached(["notify-send", "-a", "Presets", title, reason])
+    }
+
     Process {
         id: saveProc
         property string name: ""
         property string description: ""
+        stderr: StdioCollector { id: saveErr }
         onExited: code => {
             if (code === 4) {
                 root.overwriteName = saveProc.name
@@ -96,6 +103,7 @@ Singleton {
             }
             root.refresh()
             if (code === 0) root.saved()
+            else root.notifyFailure(Translation.tr("Could not save the preset"), saveErr.text)
         }
     }
 
@@ -126,7 +134,11 @@ Singleton {
 
     Process {
         id: overwriteProc
-        onExited: root.refresh()
+        stderr: StdioCollector { id: overwriteErr }
+        onExited: code => {
+            root.refresh()
+            if (code !== 0) root.notifyFailure(Translation.tr("Could not save the preset"), overwriteErr.text)
+        }
     }
 
     Process {
@@ -362,7 +374,11 @@ Singleton {
 
     Process {
         id: importZipProc
-        onExited: root.refreshImported()
+        stderr: StdioCollector { id: importZipErr }
+        onExited: code => {
+            root.refreshImported()
+            if (code !== 0) root.notifyFailure(Translation.tr("Could not import the preset"), importZipErr.text)
+        }
     }
 
     function save(rawInput) {

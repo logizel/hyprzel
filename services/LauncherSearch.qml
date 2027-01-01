@@ -105,7 +105,11 @@ Singleton {
         {
             action: "todo",
             execute: args => {
-                Todo.addTask(args);
+                if (args.trim().length === 0) {
+                    Quickshell.execDetached(["notify-send", Translation.tr("To Do"), Translation.tr("Usage: %1todo YOUR TASK").arg(Config.options.search.prefix.action), "-a", "Shell"]);
+                    return;
+                }
+                Todo.addTask(args.trim());
             }
         },
         {
@@ -720,7 +724,10 @@ Singleton {
                 if (cleanedCommand.startsWith(Config.options.search.prefix.shellCommand)) {
                     cleanedCommand = cleanedCommand.slice(Config.options.search.prefix.shellCommand.length);
                 }
-                Quickshell.execDetached(["bash", "-c", root.query.startsWith('sudo') ? `${Config.options.apps.terminal} fish -C '${cleanedCommand}'` : cleanedCommand]);
+                // sudo needs a terminal to ask for the password
+                Quickshell.execDetached(["bash", "-c", /^\s*sudo\s/.test(cleanedCommand)
+                    ? `${Config.options.apps.terminal} fish -C '${StringUtils.shellSingleQuoteEscape(cleanedCommand)}'`
+                    : cleanedCommand]);
             }
         });
         const webSearchResultObject = resultComp.createObject(null, {
@@ -731,11 +738,10 @@ Singleton {
             iconType: LauncherSearchResult.IconType.Material,
             execute: () => {
                 let query = StringUtils.cleanPrefix(root.query, Config.options.search.prefix.webSearch);
-                let url = Config.options.search.engineBaseUrl + query;
                 for (let site of Config.options.search.excludedSites) {
-                    url += ` -site:${site}`;
+                    query += ` -site:${site}`;
                 }
-                Qt.openUrlExternally(url);
+                Qt.openUrlExternally(Config.options.search.engineBaseUrl + encodeURIComponent(query));
             }
         });
         const launcherActionObjects = root.allActions.map(action => {

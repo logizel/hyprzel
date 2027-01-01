@@ -36,8 +36,32 @@ Item {
     readonly property bool isPanel: Config.options.bar.cornerStyle === 5
 
     function filterLayout(layout) {
-        if (trayHasItems) return layout
-        return layout.filter(name => name !== "sysTray")
+        return layout.filter(name => (name !== "sysTray" || trayHasItems) && (name !== "visualizer" || !root.crowded))
+    }
+
+    // On a short screen the groups can need more room than there is. The visualizer
+    // is the one widget that carries no information, so it makes room for the others.
+    property bool crowded: false
+    readonly property real groupGap: 6
+    readonly property real neededHeight: topItem.y + topItem.height + absoluteCenter.height
+        + (contentContainer.height - bottomItem.y) + groupGap * 2
+    onNeededHeightChanged: Qt.callLater(root.checkCrowding) // Not while the layout is still settling
+    onHeightChanged: recheckCrowding()
+
+    function checkCrowding() {
+        if (contentContainer.height > 0 && root.neededHeight > contentContainer.height) root.crowded = true
+    }
+    // Bring the visualizer back first, then see if it fits now
+    function recheckCrowding() {
+        root.crowded = false
+        Qt.callLater(root.checkCrowding)
+    }
+
+    Connections {
+        target: Config.options.bar.layouts
+        function onLeftLayoutChanged() { root.recheckCrowding() }
+        function onMiddleLayoutChanged() { root.recheckCrowding() }
+        function onRightLayoutChanged() { root.recheckCrowding() }
     }
 
     readonly property var effectiveLeftLayout:   filterLayout(Config.options.bar.layouts.leftLayout)
@@ -285,7 +309,12 @@ Item {
         // Center
         Item {
             id: absoluteCenter
-            anchors.centerIn: parent
+            anchors.horizontalCenter: parent.horizontalCenter
+            y: {
+                const first = topItem.y + topItem.height + root.groupGap
+                const last = bottomItem.y - height - root.groupGap
+                return Math.max(first, Math.min((parent.height - height) / 2, last))
+            }
             width: parent.width
             height: root.useTabWrapper
                 ? (root.effectiveMiddleLayout.length > 0 ? (centerMaterialPill.height + (root.hasTabs ? (centerTopOutwardCorner.implicitSize + centerBottomOutwardCorner.implicitSize) : 0)) : 0)

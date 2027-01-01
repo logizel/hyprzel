@@ -41,7 +41,7 @@ handle_kde_material_you_colors() {
     konsole_backup_dir="$STATE_DIR/user/generated/konsole-lock-backup"
     lock_konsole="true"
     if [ -f "$SHELL_CONFIG_FILE" ]; then
-        lock_konsole=$(jq -r '.appearance.wallpaperTheming.lockKonsoleColors // "true"' "$SHELL_CONFIG_FILE")
+        lock_konsole=$(jq -r '.appearance.wallpaperTheming.lockKonsoleColors != false' "$SHELL_CONFIG_FILE")
     fi
 
     konsole_lock_backup() {
@@ -642,6 +642,13 @@ main() {
             cd "$(xdg-user-dir PICTURES)/Wallpapers/showcase" 2>/dev/null || cd "$(xdg-user-dir PICTURES)/Wallpapers" 2>/dev/null || cd "$(xdg-user-dir PICTURES)" || return 1
         fi
         imgpath="$(kdialog --getopenfilename . --title 'Choose wallpaper')"
+    fi
+
+    # Without this a typo or a failed download would leave an empty desktop
+    if [[ -n "$imgpath" && -z "$noswitch_flag" && ! -f "$imgpath" ]]; then
+        notify-send "Wallpaper not changed" "File not found: $imgpath" -a "Wallpaper switcher"
+        echo "[switchwall.sh] Error: File not found: $imgpath" >&2
+        exit 1
     fi
 
     if [[ -n "$imgpath" && -z "$noswitch_flag" ]]; then

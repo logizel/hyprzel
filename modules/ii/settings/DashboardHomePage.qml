@@ -142,7 +142,7 @@ Item {
                 }
 
                 StyledText {
-                    text: Translation.tr("Up since") + " • " + DateTime.uptime
+                    text: Translation.tr("Up for %1").arg(DateTime.uptime)
                     font.pixelSize: 30
                     font.weight: Font.Light
                     color: Appearance.colors.colOnLayer0

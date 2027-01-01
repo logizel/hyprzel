@@ -2,6 +2,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import qs
+import qs.services
 import qs.modules.common
 import qs.modules.common.functions
 import qs.modules.common.widgets.widgetCanvas
@@ -21,7 +22,14 @@ AbstractWidget {
     property bool visibleWhenLocked: Config.options.lock.showWidgets
     property var configEntry: Config.options.background.widgets[configEntryName]
     property string placementStrategy: configEntry.placementStrategy
-    property real targetX: Math.max(0, Math.min(configEntry.x, scaledScreenWidth - width))
+    // A vertical bar covers the side of the screen, so stay next to it
+    readonly property var barInsets: Config.options.bar.vertical
+        ? Collage.barInsets(root.QsWindow.window?.screen?.name ?? "")
+        : ({ left: 0, right: 0 })
+    function clampedX() {
+        return Math.max(root.barInsets.left, Math.min(configEntry.x, scaledScreenWidth - root.barInsets.right - width));
+    }
+    property real targetX: clampedX()
     property real targetY : Math.max(0, Math.min(configEntry.y, scaledScreenHeight - height))
     property real targetZ: configEntry.z
     x: targetX
@@ -52,7 +60,7 @@ AbstractWidget {
         configEntry.x = root.x;
         configEntry.y = root.y;
         configEntry.z = root.z;
-        root.targetX = Qt.binding(() => Math.max(0, Math.min(configEntry.x, scaledScreenWidth - width)));
+        root.targetX = Qt.binding(() => root.clampedX());
         root.targetY = Qt.binding(() => Math.max(0, Math.min(configEntry.y, scaledScreenHeight - height)));
         root.targetZ = Qt.binding(() => configEntry.z);
         root.restoreXYBinding();

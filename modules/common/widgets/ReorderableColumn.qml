@@ -70,6 +70,13 @@ Item {
         return Math.max(root.fillMinHeight, remaining)
     }
 
+    // Height needed to show every item with the fill item at its minimum
+    readonly property real minContentHeight: {
+        const keys = root.shownKeys()
+        return keys.reduce((total, key) => total + (key === root.fillKey ? root.fillMinHeight : root.naturalHeight(key)),
+            Math.max(0, keys.length - 1) * root.itemSpacing)
+    }
+
     function yForKey(key) {
         let y = 0
         for (let i = 0; i < root.workingOrder.length; i++) {
@@ -187,6 +194,7 @@ Item {
                 anchors.fill: parent
                 enabled: root.editMode
                 visible: root.editMode
+                preventStealing: true
                 cursorShape: slot.dragging ? Qt.ClosedHandCursor : Qt.OpenHandCursor
                 property real grabOffset: 0
 

@@ -89,7 +89,6 @@ hl.bind(
 	hl.dsp.exec_cmd("killall ydotool qs quickshell; qs -c $qsConfig &"),
 	{ description = "Shell: Restart widgets" }
 )
-hl.bind("CTRL + SUPER + P", hl.dsp.global("quickshell:panelFamilyCycle"), { description = "Shell: Cycle panel family" })
 
 --##! Utilities
 --# Screenshot, Record, OCR, Color picker, Clipboard history

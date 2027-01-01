@@ -541,8 +541,8 @@ cmd_activate() {
     fi
 
     THEME=$(jq -r '.theme // empty' <<<"$selection")
-    FOLLOW=$(jq -r '.followScheme // true' <<<"$selection")
-    DYNAMIC=$(jq -r '.dynamicColor // true' <<<"$selection")
+    FOLLOW=$(jq -r '.followScheme != false' <<<"$selection")
+    DYNAMIC=$(jq -r '.dynamicColor != false' <<<"$selection")
     ACCENT=$(jq -r '.accent // empty' <<<"$selection")
     local mode
     mode=$(jq -r '.mode // empty' <<<"$selection")

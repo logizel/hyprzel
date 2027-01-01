@@ -154,18 +154,28 @@ Item {
         border.color: ColorUtils.transparentize(Appearance.colors.colLayer0Border, 0.8) 
         radius: Appearance.rounding.screenRounding - Appearance.sizes.hyprlandGapsOut + 5
 
-        ReorderableColumn {
-            id: sectionColumn
+        // Scrolls only when the screen is too short for all sections
+        StyledFlickable {
+            id: sectionFlickable
             anchors.fill: parent
             anchors.margins: sidebarPadding
-            itemSpacing: sidebarPadding
-            order: root.sectionOrder
-            editMode: root.editMode && root.editTab === "layout"
-            fillKey: "notifications"
-            fillMinHeight: 120
-            onReordered: newOrder => Config.options.sidebar.sectionOrder = newOrder
-            componentForKey: key => root.sectionComponents[key] ?? null
-            isKeyActive: key => root.sectionActive(key)
+            contentHeight: sectionColumn.height
+            interactive: contentHeight > height
+            clip: true
+
+            ReorderableColumn {
+                id: sectionColumn
+                width: sectionFlickable.width
+                height: Math.max(sectionFlickable.height, minContentHeight)
+                itemSpacing: sidebarPadding
+                order: root.sectionOrder
+                editMode: root.editMode && root.editTab === "layout"
+                fillKey: "notifications"
+                fillMinHeight: 120
+                onReordered: newOrder => Config.options.sidebar.sectionOrder = newOrder
+                componentForKey: key => root.sectionComponents[key] ?? null
+                isKeyActive: key => root.sectionActive(key)
+            }
         }
     }
 

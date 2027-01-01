@@ -138,42 +138,6 @@ Singleton {
         Quickshell.execDetached(["bash", "-c", "pkill -x wlsunset"]);
     }
 
-    function fetchState() {
-        if (root.isNiri) {
-            niriFetchProc.running = true;
-        } else {
-            fetchProc.running = true;
-        }
-    }
-
-    Process {
-        id: fetchProc
-        running: false
-        command: ["bash", "-c", "hyprctl hyprsunset temperature"]
-        stdout: StdioCollector {
-            id: stateCollector
-            onStreamFinished: {
-                const output = stateCollector.text.trim();
-                if (output.length == 0 || output.startsWith("Couldn't"))
-                    root.temperatureActive = false;
-                else
-                    root.temperatureActive = (output != "6500");
-            }
-        }
-    }
-
-    Process {
-        id: niriFetchProc
-        running: false
-        command: ["bash", "-c", "pgrep -x wlsunset"]
-        stdout: StdioCollector {
-            id: niriStateCollector
-            onStreamFinished: {
-                root.temperatureActive = niriStateCollector.text.trim().length > 0;
-            }
-        }
-    }
-
     function toggleTemperature(active = undefined) {
         if (root.manualActive === undefined) {
             root.manualActive = root.temperatureActive;

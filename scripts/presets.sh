@@ -91,6 +91,19 @@ clean_removed_assets() {
     done
 }
 
+# Write the JSON from stdin to a preset file. The file is only replaced when the
+# JSON is complete, so a failure never leaves an empty or half-written preset.
+write_preset() {
+    local file="$1" tmp
+    tmp=$(mktemp "$file.XXXXXX") || return 1
+    if cat > "$tmp" && jq -e 'type == "object"' "$tmp" >/dev/null 2>&1; then
+        mv "$tmp" "$file"
+    else
+        rm -f "$tmp"
+        return 1
+    fi
+}
+
 action="$1"
 shift
 
@@ -174,7 +187,10 @@ if [ "$action" = "--import-zip" ]; then
             | tojson) catch .)
         else . end
       | del(._presetMeta) | ._presetMeta.source = "imported"
-    ' "$json_file" | jq "$UI_FILTER" > "$IMPORTED_PRESETS_DIR/${base}.json"
+    ' "$json_file" | jq "$UI_FILTER" | write_preset "$IMPORTED_PRESETS_DIR/${base}.json" || {
+        echo "Error: not a valid preset: ${json_file##*/}" >&2
+        exit 1
+    }
     echo "Imported $base to $IMPORTED_PRESETS_DIR/${base}.json with assets in $asset_cache"
     trap - EXIT
     rm -rf "$tmpdir"
@@ -196,16 +212,18 @@ fi
 
 case "$action" in
     --save)
+        case "$name" in
+            */*) echo "Error: a preset name can't contain '/'" >&2; exit 1 ;;
+        esac
         if [ -e "$PRESETS_DIR/${name}.json" ] && ! $force; then
             echo "Error: preset already exists: $name" >&2
             exit 4
         fi
-        jq "$UI_FILTER" "$CONFIG_FILE" > "$PRESETS_DIR/${name}.json"
-        if [ -n "$description" ]; then
-            jq --arg desc "$description" '._presetMeta = {"description": $desc}' \
-                "$PRESETS_DIR/${name}.json" > "$PRESETS_DIR/${name}.json.tmp" \
-                && mv "$PRESETS_DIR/${name}.json.tmp" "$PRESETS_DIR/${name}.json"
-        fi
+        jq --arg desc "$description" "$UI_FILTER"' | if $desc != "" then ._presetMeta = {"description": $desc} else . end' \
+            "$CONFIG_FILE" | write_preset "$PRESETS_DIR/${name}.json" || {
+            echo "Error: could not save the preset: $name" >&2
+            exit 1
+        }
         ;;
     --remove)
         rm -f "$PRESETS_DIR/${name}.json"

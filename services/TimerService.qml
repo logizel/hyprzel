@@ -23,7 +23,8 @@ Singleton {
     property bool pomodoroBreak: Persistent.states.timer.pomodoro.isBreak
     property bool pomodoroLongBreak: Persistent.states.timer.pomodoro.isBreak && (pomodoroCycle + 1 == cyclesBeforeLongBreak);
     property int pomodoroLapDuration: pomodoroLongBreak ? longBreakTime : pomodoroBreak ? breakTime : focusTime // This is a binding that's to be kept
-    property int pomodoroSecondsLeft: pomodoroLapDuration // Reasonable init value, to be changed
+    property int pomodoroSecondsLeft: 0
+    property int previousLapDuration: 0
     property int pomodoroCycle: Persistent.states.timer.pomodoro.cycle
 
     property bool stopwatchRunning: Persistent.states.timer.stopwatch.running
@@ -39,6 +40,8 @@ Singleton {
 
     // General
     Component.onCompleted: {
+        previousLapDuration = pomodoroLapDuration;
+        pomodoroSecondsLeft = pomodoroLapDuration;
         if (!stopwatchRunning)
             stopwatchReset();
         if (!countdownRunning)
@@ -58,6 +61,13 @@ Singleton {
         const m = Math.floor(s / 60);
         const sec = s % 60;
         return `${m}:${sec.toString().padStart(2, "0")}`;
+    }
+
+    // A new length applies to a paused timer too, without losing the time already spent
+    onPomodoroLapDurationChanged: {
+        if (!pomodoroRunning)
+            pomodoroSecondsLeft = Math.max(0, pomodoroLapDuration - (previousLapDuration - pomodoroSecondsLeft));
+        previousLapDuration = pomodoroLapDuration;
     }
 
     // Pomodoro

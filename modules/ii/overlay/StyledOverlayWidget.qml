@@ -74,8 +74,13 @@ AbstractOverlayWidget {
     }
 
     // Positioning & sizing
-    x: Math.round(persistentStateEntry.x) // Round or it'll be blurry
-    y: Math.round(persistentStateEntry.y) // Round or it'll be blurry
+    // The saved position can come from a bigger screen, so keep the widget on this one
+    function keepOnScreen(position, size, screenSize) {
+        const wanted = screenSize > 0 ? Math.max(0, Math.min(position, screenSize - size)) : position;
+        return Math.round(wanted); // Round or it'll be blurry
+    }
+    x: keepOnScreen(persistentStateEntry.x, width, parent?.width ?? 0)
+    y: keepOnScreen(persistentStateEntry.y, height, parent?.height ?? 0)
     pinned: persistentStateEntry.pinned
     clickthrough: persistentStateEntry.clickthrough
     drag {
@@ -299,7 +304,10 @@ AbstractOverlayWidget {
                 Layout.topMargin: -border.border.width // Border of a rectangle is drawn inside its bounds, so we do this to make the gap not too big
                 Layout.alignment: Qt.AlignHCenter | Qt.AlignVCenter
                 implicitWidth: Math.max(root.persistentStateEntry.width, root.minimumWidth)
-                implicitHeight: Math.max(root.persistentStateEntry.height, root.minimumHeight)
+                // Shrink before moving up, so a tall widget doesn't cover the ones above it
+                readonly property real roomBelow: (root.parent?.height > 0 ? root.parent.height : Infinity)
+                    - root.persistentStateEntry.y - titleBar.implicitHeight - root.resizeMargin * 2 - root.padding
+                implicitHeight: Math.max(Math.min(root.persistentStateEntry.height, roomBelow), root.minimumHeight)
                 children: [root.contentItem]
             }
         }

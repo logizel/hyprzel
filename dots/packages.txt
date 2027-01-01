@@ -73,6 +73,8 @@ noto-fonts
 noto-fonts-emoji
 
 [extra]
+easyeffects
+mpvpaper
 power-profiles-daemon
 ddcutil
 geoclue

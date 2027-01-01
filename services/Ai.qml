@@ -843,6 +843,11 @@ Singleton {
         if (!message.functionPending) return;
         message.functionPending = false; // User decided, no more "thinking"
 
+        if (message.functionName === "set_shell_config") {
+            applyConfigChange(message.functionCall.args.key, message.functionCall.args.value, message);
+            return;
+        }
+
         const responseMessage = createFunctionOutputMessage(message.functionName, "", false);
         const id = idForMessage(responseMessage);
         root.messageIDs = [...root.messageIDs, id];
@@ -874,6 +879,34 @@ Singleton {
         }
     }
 
+    // Settings the model may only change after the user approves it. They hold commands
+    // or text that ends up in one, decide where data is sent, or limit what is allowed.
+    readonly property list<string> protectedConfigKeys: [
+        "apps", "hyprland.autostartApps", "screenSnip.savePath", "bar.weather.city",
+        "ai", "search.engineBaseUrl", "search.imageSearch", "lock", "policies", "workSafety"
+    ]
+
+    // True for the key itself, everything inside it, and any group that contains it
+    function isProtectedConfigKey(key) {
+        return root.protectedConfigKeys.some(entry =>
+            key === entry || key.startsWith(entry + ".") || entry.startsWith(key + "."));
+    }
+
+    function applyConfigChange(key, value, message: AiMessageData) {
+        const shownValue = typeof value === "string" ? value : JSON.stringify(value);
+        let output = `Set ${key} to ${shownValue}`;
+        try {
+            Config.setNestedValue(key, value);
+            const note = `\n\n${Translation.tr("**Setting changed:** `%1` → `%2`").arg(key).arg(shownValue)}`;
+            message.rawContent += note;
+            message.content += note;
+        } catch (e) {
+            output = `Could not set ${key}: ${e}`;
+        }
+        addFunctionOutputMessage("set_shell_config", output);
+        requester.makeRequest();
+    }
+
     function handleFunctionCall(name, args: var, message: AiMessageData) {
         if (name === "switch_to_search_mode") {
             const modelId = root.currentModelId;
@@ -886,13 +919,18 @@ Singleton {
             addFunctionOutputMessage(name, JSON.stringify(configJson));
             requester.makeRequest();
         } else if (name === "set_shell_config") {
-            if (!args.key || !args.value) {
+            if (!args.key || args.value === undefined) {
                 addFunctionOutputMessage(name, Translation.tr("Invalid arguments. Must provide `key` and `value`."));
                 return;
             }
-            const key = args.key;
-            const value = args.value;
-            Config.setNestedValue(key, value);
+            if (!root.isProtectedConfigKey(args.key)) {
+                applyConfigChange(args.key, args.value, message);
+                return;
+            }
+            const request = `\n\n${Translation.tr("**Setting change request**")}\n\n\`\`\`command\n${args.key} = ${typeof args.value === "string" ? args.value : JSON.stringify(args.value)}\n\`\`\``;
+            message.rawContent += request;
+            message.content += request;
+            message.functionPending = true;
         } else if (name === "run_shell_command") {
             if (!args.command || args.command.length === 0) {
                 addFunctionOutputMessage(name, Translation.tr("Invalid arguments. Must provide `command`."));

@@ -72,8 +72,17 @@ Singleton {
     function apply(path, darkMode = Appearance.m3colors.darkmode) {
         if (!path || path.length === 0) return;
         root.confirmedPath = path;
+        existsProc.exec(["test", "-f", FileUtils.trimFileProtocol(path)]);
         Quickshell.execDetached([Directories.wallpaperSwitchScriptPath, "--mode", darkMode ? "dark" : "light", "--image", path]);
         root.changed()
+    }
+
+    // switchwall.sh refuses a file that is not there, so stop showing it here too
+    Process {
+        id: existsProc
+        onExited: exitCode => {
+            if (exitCode !== 0) root.confirmedPath = "";
+        }
     }
 
     Process {
@@ -105,29 +114,15 @@ Singleton {
     }
 
     function randomFromCurrentFolder(darkMode = Appearance.m3colors.darkmode) {
-        const count = wallpaperModel.count > 0 ? wallpaperModel.count : folderModel.count;
-        if (count === 0) return;
-        const randomIndex = Math.floor(Math.random() * count);
-        const item = wallpaperModel.count > 0 ? wallpaperModel.get(randomIndex) : null;
-        const filePath = item ? item.filePath : folderModel.get(randomIndex, "filePath");
-        print("Randomly selected wallpaper:", filePath);
-        if (filePath) root.select(filePath, darkMode);
-    }
-
-    function getRandomWallpaperPath(excludePath = "") {
-        const count = wallpaperModel.count > 0 ? wallpaperModel.count : folderModel.count;
-        if (count === 0) return "";
-        const excludeClean = FileUtils.trimFileProtocol(excludePath);
-        const candidates = [];
-        for (let i = 0; i < count; i++) {
-            const item = wallpaperModel.count > 0 ? wallpaperModel.get(i) : null;
-            const path = item ? item.filePath : (folderModel.get(i, "filePath") || FileUtils.trimFileProtocol(folderModel.get(i, "fileURL")));
-            if (path && path.length && FileUtils.trimFileProtocol(path) !== excludeClean) {
-                candidates.push(path);
-            }
+        const paths = [];
+        for (let i = 0; i < wallpaperModel.count; i++) {
+            const item = wallpaperModel.get(i);
+            if (!item.fileIsDir && item.filePath) paths.push(item.filePath);
         }
-        if (candidates.length === 0) return "";
-        return candidates[Math.floor(Math.random() * candidates.length)];
+        if (paths.length === 0) return;
+        const filePath = paths[Math.floor(Math.random() * paths.length)];
+        print("Randomly selected wallpaper:", filePath);
+        root.select(filePath, darkMode);
     }
 
     Process {
@@ -138,14 +133,15 @@ Singleton {
             if (/^\/*$/.test(validateDirProc.nicePath)) validateDirProc.nicePath = "/";
             validateDirProc.exec([
                 "bash", "-c",
-                `if [ -d "${validateDirProc.nicePath}" ]; then echo dir; elif [ -f "${validateDirProc.nicePath}" ]; then echo file; else echo invalid; fi`
+                'if [ -d "$1" ]; then echo dir; elif [ -f "$1" ]; then echo file; else echo invalid; fi',
+                "validate", validateDirProc.nicePath
             ])
         }
         stdout: StdioCollector {
             onStreamFinished: {
-                    root.directory = Qt.resolvedUrl(validateDirProc.nicePath)
                 const result = text.trim()
                 if (result === "dir") {
+                    root.directory = Qt.resolvedUrl(validateDirProc.nicePath)
                 } else if (result === "file") {
                     root.directory = Qt.resolvedUrl(FileUtils.parentDirectory(validateDirProc.nicePath))
                 } else {
@@ -494,7 +490,8 @@ Singleton {
         thumbgenProc.running = false
         thumbgenProc.command = [
             "bash", "-c",
-            `${thumbgenScriptPath} --size ${size} --machine_progress -d ${FileUtils.trimFileProtocol(root.directory)} || ${generateThumbnailsMagickScriptPath} --size ${size} -d ${FileUtils.trimFileProtocol(root.directory)}`,
+            '"$1" --size "$3" --machine_progress -d "$4" || "$2" --size "$3" -d "$4"',
+            "thumbnails", thumbgenScriptPath, generateThumbnailsMagickScriptPath, size, root.effectiveDirectory
         ]
         // console.log("[Wallpapers] Updating thumbnails with command ", thumbgenProc.command.join(" "))
         root.thumbnailGenerationProgress = 0
