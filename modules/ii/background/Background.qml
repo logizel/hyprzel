@@ -221,8 +221,11 @@ Variants {
                 cache: true
                 mipmap: true
                 smooth: true
-                layer.enabled: true
-                visible: !bgRoot.videoRevealed
+                // Only needed while the wallpaper above does not fully cover it
+                readonly property bool needed: !wallpaper.visible || wallpaper.opacity < 1 || wallpaper.status !== Image.Ready
+                    || bgRoot.transitionPending || bgRoot.transitionProgress < 1.0
+                layer.enabled: needed
+                visible: !bgRoot.videoRevealed && needed
                 opacity: bgRoot.videoRevealed ? 0 : 1
             }
 
