@@ -187,6 +187,7 @@ Singleton {
     property string lastSuggestionQuery: ""
 
     onQueryChanged: {
+        if (root.query === "") root.reusableResults.clear();
         if (Config.options.search.omni.enableFileSearch && root.query.startsWith("/")) {
             fileSearchTimer.restart();
         } else if (Config.options.search.omni.enableSpotify && /^[pqPQ](\s+.*)?$/.test(root.query)) {
@@ -376,6 +377,10 @@ Singleton {
         }
     }
 
+    // Clipboard and app results by entry, kept while searching. A row that stays in the list
+    // between key presses keeps its delegate this way, and building those is the slow part.
+    readonly property var reusableResults: new Map()
+
     property list<var> results: {
         // Search results are handled here
         ////////////////// Skip? //////////////////
@@ -386,15 +391,23 @@ Singleton {
         if (root.query.startsWith(Config.options.search.prefix.clipboard)) {
             // Clipboard
             const searchString = StringUtils.cleanPrefix(root.query, Config.options.search.prefix.clipboard);
+            const isPinned = Cliphist.pinnedChecker();
+            const workSafetyActive = root.clipboardWorkSafetyActive;
+            const pinAction = { name: Translation.tr("Pin"), iconName: "keep" };
+            const unpinAction = { name: Translation.tr("Unpin"), iconName: "keep_off" };
+            const deleteName = Translation.tr("Delete");
             const clipboardResults = Cliphist.fuzzyQuery(searchString).map((entry, index, array) => {
-                const mightBlurImage = Cliphist.entryIsImage(entry) && root.clipboardWorkSafetyActive;
+                const mightBlurImage = workSafetyActive && Cliphist.entryIsImage(entry);
                 let shouldBlurImage = mightBlurImage;
                 if (mightBlurImage) {
                     shouldBlurImage = shouldBlurImage && (root.containsUnsafeLink(array[index - 1]) || root.containsUnsafeLink(array[index + 1]));
                 }
+                const pinned = isPinned(entry);
+                const known = root.reusableResults.get(entry);
+                if (known && known.pinned === pinned && known.blurImage === shouldBlurImage) return known;
                 const type = `#${entry.match(/^\s*(\S+)/)?.[1] || ""}`;
-                const pinned = Cliphist.isPinned(entry);
-                return resultComp.createObject(null, {
+                const pinToggle = pinned ? unpinAction : pinAction;
+                const result = resultComp.createObject(null, {
                     rawValue: entry,
                     name: StringUtils.cleanCliphistEntry(entry),
                     verb: "",
@@ -404,23 +417,25 @@ Singleton {
                     execute: () => {
                         Cliphist.copy(entry);
                     },
-                    actions: [resultComp.createObject(null, {
-                            name: pinned ? Translation.tr("Unpin") : Translation.tr("Pin"),
-                            iconName: pinned ? "keep_off" : "keep",
+                    actions: [{
+                            name: pinToggle.name,
+                            iconName: pinToggle.iconName,
                             iconType: LauncherSearchResult.IconType.Material,
                             execute: () => {
                                 Cliphist.togglePin(entry);
                             }
-                        }), resultComp.createObject(null, {
-                            name: Translation.tr("Delete"),
+                        }, {
+                            name: deleteName,
                             iconName: "delete",
                             iconType: LauncherSearchResult.IconType.Material,
                             execute: () => {
                                 Cliphist.deleteEntry(entry);
                             }
-                        })],
+                        }],
                     blurImage: shouldBlurImage
                 });
+                root.reusableResults.set(entry, result);
+                return result;
             }).filter(Boolean);
             const lostPins = Cliphist.missingPins(searchString).map(pin => resultComp.createObject(null, {
                 rawValue: `${pin.id}\t${pin.text}`,
@@ -432,14 +447,14 @@ Singleton {
                 execute: () => {
                     Quickshell.clipboardText = pin.content && pin.content !== "" ? pin.content : pin.text;
                 },
-                actions: [resultComp.createObject(null, {
+                actions: [{
                     name: Translation.tr("Unpin"),
                     iconName: "keep_off",
                     iconType: LauncherSearchResult.IconType.Material,
                     execute: () => {
                         Cliphist.removePin(pin);
                     }
-                })]
+                }]
             }));
             return [...lostPins, ...clipboardResults.filter(result => result.pinned), ...clipboardResults.filter(result => !result.pinned)];
         } else if (root.query.startsWith(Config.options.search.prefix.emojis)) {
@@ -627,14 +642,14 @@ Singleton {
                             Quickshell.execDetached([...root.helperCommand, isPlay ? "spotify-play" : "spotify-queue", track.uri, track.display]);
                         },
                         actions: [
-                            resultComp.createObject(null, {
+                            {
                                 name: isPlay ? Translation.tr("Add to Queue") : Translation.tr("Play Now"),
                                 iconName: isPlay ? "queue_music" : "play_arrow",
                                 iconType: LauncherSearchResult.IconType.Material,
                                 execute: () => {
                                     Quickshell.execDetached([...root.helperCommand, isPlay ? "spotify-queue" : "spotify-play", track.uri, track.display]);
                                 }
-                            })
+                            }
                         ]
                     });
                 });
@@ -647,7 +662,8 @@ Singleton {
         ////////////////// Init ///////////////////
         nonAppResultsTimer.restart();
         const mathResultObject = resultComp.createObject(null, {
-            name: root.mathResult,
+            // Bound, so a new answer updates this row without searching everything again
+            name: Qt.binding(() => root.mathResult),
             verb: Translation.tr("Copy"),
             type: Translation.tr("Math result"),
             fontType: LauncherSearchResult.FontType.Monospace,
@@ -658,7 +674,9 @@ Singleton {
             }
         });
         const appResultObjects = AppSearch.fuzzyQuery(StringUtils.cleanPrefix(root.query, Config.options.search.prefix.app)).map(entry => {
-            return resultComp.createObject(null, {
+            const known = root.reusableResults.get(entry);
+            if (known) return known;
+            const result = resultComp.createObject(null, {
                 type: Translation.tr("App"),
                 id: entry.id,
                 name: entry.name,
@@ -678,7 +696,7 @@ Singleton {
                 genericName: entry.genericName,
                 keywords: entry.keywords,
                 actions: entry.actions.map(action => {
-                    return resultComp.createObject(null, {
+                    return {
                         name: action.name,
                         iconName: action.icon,
                         iconType: LauncherSearchResult.IconType.System,
@@ -689,9 +707,11 @@ Singleton {
                                 Quickshell.execDetached(["bash", '-c', `${Config.options.apps.terminal} -e '${StringUtils.shellSingleQuoteEscape(action.command.join(' '))}'`]);
                             }
                         }
-                    });
+                    };
                 })
             });
+            root.reusableResults.set(entry, result);
+            return result;
         });
         ////////////////// Settings search //////////////////
         const settingsEntries = Config.options.settings.style === "dashboard" ? [] : SettingsSearchIndex.search(root.query, 8);

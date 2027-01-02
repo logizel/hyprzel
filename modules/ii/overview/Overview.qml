@@ -59,6 +59,9 @@ Scope {
                     searchWidget.disableExpandAnimation();
                     overviewScope.dontAutoCancelSearch = false;
                     GlobalFocusGrab.dismiss();
+                    // A hidden result list would still be rebuilt on every copy. Done later
+                    // because a clicked result closes the overview before it runs.
+                    Qt.callLater(panelWindow.clearClosedSearch);
                 } else {
                     if (!overviewScope.dontAutoCancelSearch) {
                         searchWidget.cancelSearch();
@@ -76,6 +79,10 @@ Scope {
         }
         implicitWidth: columnLayout.implicitWidth
         implicitHeight: columnLayout.implicitHeight
+
+        function clearClosedSearch() {
+            if (!GlobalStates.overviewOpen) searchWidget.setSearchingText("");
+        }
 
         function setSearchingText(text) {
             searchWidget.setSearchingText(text);
