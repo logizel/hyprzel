@@ -412,7 +412,6 @@ finish() {
 Next: log out (or restart) and start Hyprland again.
 If your login screen offers it, pick "Hyprland", not "Hyprland (uwsm)".
 
-  Super + /       all keybinds
   Super + I       settings
   Super + Enter   terminal
 
