@@ -2,6 +2,19 @@
 
 A Hyprland desktop shell built with Quickshell, with colors that follow your wallpaper.
 
+## Showcase
+
+<p align="center">
+  <img src="screenshots/sakura.webp" width="49%" alt="Pink theme with a cherry blossom wallpaper">
+  <img src="screenshots/wanderer.webp" width="49%" alt="Green theme with a painted meadow wallpaper">
+  <img src="screenshots/dusk.webp" width="49%" alt="Pale blue theme with a pink mountain sunset wallpaper">
+  <img src="screenshots/lake.webp" width="49%" alt="Teal theme with a mountain lake wallpaper">
+  <img src="screenshots/towers.webp" width="49%" alt="Blue theme with an apartment tower wallpaper">
+  <img src="screenshots/caryatids.webp" width="49%" alt="Muted teal theme with a Greek statue wallpaper">
+  <img src="screenshots/summit.webp" width="49%" alt="Light blue theme with a snowy summit wallpaper">
+  <img src="screenshots/alps.webp" width="49%" alt="Cyan theme with an alpine lake wallpaper">
+</p>
+
 ## Features
 
 - Horizontal or vertical bar, with an optional dock
