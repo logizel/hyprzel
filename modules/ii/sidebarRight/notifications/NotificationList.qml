@@ -32,6 +32,7 @@ Item {
 
     // Placeholder when list is empty
     Item {
+        visible: height >= 24
         anchors {
             left: parent.left
             right: parent.right

@@ -102,6 +102,7 @@ Item {
         }
 
         function onSidebarRightOpenChanged() {
+            if (GlobalStates.sidebarRightOpen) root.revealBottomOnOpen();
             if (!GlobalStates.sidebarRightOpen) {
                 root.editMode = false;
                 root.showWifiDialog = false;
@@ -171,12 +172,45 @@ Item {
                 order: root.sectionOrder
                 editMode: root.editMode && root.editTab === "layout"
                 fillKey: "notifications"
-                fillMinHeight: 120
+                // With no notifications only the buttons are worth the space
+                fillMinHeight: Notifications.list.length === 0 ? 50 : 120
+                onMinContentHeightChanged: Qt.callLater(root.followReveal)
                 onReordered: newOrder => Config.options.sidebar.sectionOrder = newOrder
                 componentForKey: key => root.sectionComponents[key] ?? null
                 isKeyActive: key => root.sectionActive(key)
             }
         }
+    }
+
+    // On a short screen the calendar ends below the edge, so scroll it into view
+    // when it is expanded and follow it while it grows
+    readonly property bool bottomCollapsed: Persistent.states.sidebar.bottomGroup.collapsed
+    property real revealLimit: 0
+
+    onBottomCollapsedChanged: if (!root.bottomCollapsed) root.revealBottom(Infinity)
+    Component.onCompleted: if (GlobalStates.sidebarRightOpen) root.revealBottomOnOpen()
+
+    Timer {
+        id: revealTimer
+        interval: Appearance.animation.elementMove.duration + 200
+    }
+
+    function revealBottom(limit) {
+        if (root.bottomCollapsed || !root.sectionActive("bottom")) return;
+        root.revealLimit = limit;
+        revealTimer.restart();
+        Qt.callLater(root.followReveal);
+    }
+
+    // Opening the sidebar only scrolls past the banner picture, the buttons under it stay visible
+    function revealBottomOnOpen() {
+        root.revealBottom(Config.options.sidebar.banner && root.sectionOrder[0] === "banner" ? 85 : 0);
+    }
+
+    function followReveal() {
+        if (!revealTimer.running || sectionFlickable.moving || sectionFlickable.touchpadScrolling) return;
+        const end = sectionColumn.yForKey("bottom") + sectionColumn.effectiveHeight("bottom");
+        sectionFlickable.contentY = Math.max(0, Math.min(end - sectionFlickable.height, root.revealLimit));
     }
 
     readonly property var sectionComponents: ({
