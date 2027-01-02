@@ -24,6 +24,7 @@ MANIFEST="$STATE/manifest" # kind <tab> sha256 <tab> path below ~/.config
 VENV="$HOME/.local/state/quickshell/.venv"
 DOLPHIN_LINK="$HOME/.local/bin/dolphin"
 DOLPHIN_ANSWER="$STATE/dolphin-look" # yes or no
+NEOVIM_ANSWER="$STATE/neovim-colors" # yes or no, also read by applycolor.sh
 
 FONT_URL="https://raw.githubusercontent.com/end-4/google-sans-flex/251aa5abd30496368f634e54ce2a508fe5a2fdfa/GoogleSansFlex-VariableFont_GRAD%2CROND%2Copsz%2Cslnt%2Cwdth%2Cwght.ttf"
 FONT_SHA="2510a8b7a24beb1fe8163e9a49813ccfe96b5453444b9443d42665ca4fa320c9"
@@ -335,6 +336,28 @@ set_up_file_manager() {
     fi
 }
 
+# --- Neovim -----------------------------------------------------------------
+
+ask_neovim() {
+    command -v nvim >/dev/null || return
+    if $UPDATE; then
+        [ -f "$NEOVIM_ANSWER" ] && return
+        { : </dev/tty; } 2>/dev/null || return
+    fi
+    local answer=no
+    printf '\n  Neovim can follow the colors of your wallpaper. This needs the neopywal\n  plugin in your Neovim config, which is not changed by this installer.\n\n'
+    confirm "Do you want Neovim to follow your wallpaper?" && answer=yes
+    mkdir -p "$STATE" && echo "$answer" >"$NEOVIM_ANSWER"
+}
+
+set_up_neovim() {
+    [ "$(cat "$NEOVIM_ANSWER" 2>/dev/null)" = yes ] || return
+    # Without colors yet, the first wallpaper change does this
+    bash "$LIVE/scripts/colors/neovim.sh"
+    grep -Rqs neopywal "$CONFIG_HOME/nvim" ||
+        problem "Neovim needs the neopywal plugin to follow your wallpaper. The README shows how to add it."
+}
+
 # --- System setup -----------------------------------------------------------
 
 set_up_system() {
@@ -434,10 +457,12 @@ main() {
     if $UPDATE; then
         [ -f "$MANIFEST" ] || die "hyprzel was not installed with this installer, so there is nothing to update here."
         ask_file_manager
+        ask_neovim
         install_packages
         install_python
         install_configs
         set_up_file_manager
+        set_up_neovim
         finish
         return
     fi
@@ -451,6 +476,7 @@ main() {
     fi
 
     ask_file_manager
+    ask_neovim
     install_packages
     check_hyprland
     install_fonts
@@ -460,6 +486,7 @@ main() {
     install_configs
     keep_current_setup
     set_up_file_manager
+    set_up_neovim
     set_up_system
     finish
 }

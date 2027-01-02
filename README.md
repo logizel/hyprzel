@@ -68,6 +68,32 @@ Most options are in the settings app (Super + I).
 
 Put your own Hyprland config in `~/.config/hypr/custom/`, for example `keybinds.lua` or `rules.lua`. Updates leave those files alone, but replace the main config files in `~/.config/hypr/hyprland/`.
 
+### Neovim colors
+
+If you have Neovim, the installer asks whether it should follow your wallpaper. This uses the [neopywal](https://github.com/RedsXDD/neopywal.nvim) plugin. With lazy.nvim:
+
+```lua
+{
+    "RedsXDD/neopywal.nvim",
+    name = "neopywal",
+    lazy = false,
+    priority = 1000,
+    config = function()
+        require("neopywal").setup({ use_palette = "wallust", notify = "warn" })
+        vim.cmd.colorscheme("neopywal-dark") -- also for light wallpapers
+    end,
+}
+```
+
+wallust itself is not needed. To turn this on or off later:
+
+```bash
+mkdir -p ~/.local/state/hyprzel
+echo yes > ~/.local/state/hyprzel/neovim-colors # or no
+```
+
+It applies from the next wallpaper change, while terminal colors are turned on in the settings.
+
 ## Update
 
 Open settings and press "Update Dots". You can back up your current shell first.

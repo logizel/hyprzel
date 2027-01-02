@@ -77,9 +77,16 @@ apply_anyterm() {
   done
 }
 
+apply_neovim() {
+  # Only for users who said yes to this in install.sh
+  [ "$(cat "$XDG_STATE_HOME/hyprzel/neovim-colors" 2>/dev/null)" = yes ] || return
+  "$SCRIPT_DIR/neovim.sh"
+}
+
 apply_term() {
   apply_kitty
   apply_anyterm
+  apply_neovim
 }
 
 apply_qt() {
