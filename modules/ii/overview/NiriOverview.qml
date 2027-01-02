@@ -338,6 +338,7 @@ Item {
                             id: ovBgSource
                             anchors.fill: parent
                             source: Config.options.background.wallpaperPath
+                            sourceSize: Qt.size(Math.ceil(Screen.width * Screen.devicePixelRatio), Math.ceil(Screen.height * Screen.devicePixelRatio))
                             fillMode: Image.PreserveAspectCrop
                             asynchronous: true
                             cache: true

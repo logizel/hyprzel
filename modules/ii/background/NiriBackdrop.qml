@@ -43,6 +43,7 @@ Variants {
                 id: sourceImage
                 anchors.fill: parent
                 source: backdrop.wallpaperPath
+                sourceSize: Qt.size(Math.ceil(Screen.width * Screen.devicePixelRatio), Math.ceil(Screen.height * Screen.devicePixelRatio))
                 fillMode: Image.PreserveAspectCrop
                 asynchronous: true
                 cache: true
