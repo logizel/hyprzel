@@ -65,6 +65,16 @@ Scope {
             // The password prompt needs the keyboard while an admin action waits.
             WlrLayershell.keyboardFocus: ProcessList.adminActions > 0 ? WlrKeyboardFocus.None : WlrKeyboardFocus.Exclusive
 
+            // On the window, so it also works after a click moved the focus off the search
+            Shortcut {
+                sequence: "Escape"
+                onActivated: {
+                    if (ProcessList.confirmKey !== "") ProcessList.confirmKey = "";
+                    else if (searchField.text !== "") searchField.text = "";
+                    else panel.close();
+                }
+            }
+
             MouseArea {
                 anchors.fill: parent
                 onClicked: panel.close()
@@ -139,11 +149,6 @@ Scope {
                         placeholderText: Translation.tr("Search")
                         focus: true
                         onTextChanged: panel.search = text
-                        Keys.onEscapePressed: {
-                            if (ProcessList.confirmKey !== "") ProcessList.confirmKey = "";
-                            else if (text !== "") text = "";
-                            else panel.close();
-                        }
                         Component.onCompleted: forceActiveFocus()
                     }
 
