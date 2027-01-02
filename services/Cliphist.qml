@@ -68,6 +68,15 @@ Singleton {
         return root.pinIndex(entry) !== -1
     }
 
+    // Same answer as isPinned, for checking many entries without reading the config for each
+    function pinnedChecker() {
+        const pins = Array.from(Config.options.search.clipboardPins ?? [])
+        const ids = new Set(pins.map(pin => pin.id))
+        const texts = new Set(pins.map(pin => pin.text).filter(text => text !== "" && text !== undefined))
+        return entry => ids.has(root.entryId(entry))
+            || (!root.entryIsImage(entry) && texts.has(root.entryText(entry)))
+    }
+
     function togglePin(entry) {
         const pins = (Config.options.search.clipboardPins ?? []).slice()
         const index = root.pinIndex(entry)
@@ -118,7 +127,7 @@ Singleton {
             if (matches.length === 0) return;
             const newestId = root.entryId(matches[0]);
             if (pin.id !== newestId) {
-                pins[index] = { id: newestId, text: pin.text };
+                pins[index] = { id: newestId, text: pin.text, content: pin.content ?? "" };
                 pinsChanged = true;
             }
             if (matches.length > 1) groups.push(matches.map(entry => root.entryId(entry)));
@@ -130,6 +139,10 @@ Singleton {
     }
 
     function refresh() {
+        if (readProc.running) {
+            readProc.again = true
+            return
+        }
         readProc.buffer = []
         readProc.running = true
     }
@@ -214,7 +227,9 @@ Singleton {
 
     Timer {
         id: delayedUpdateTimer
-        interval: Config.options.hacks.arbitraryRaceConditionDelay
+        // cliphist reports through the IpcHandler once it has stored a copy, which cancels
+        // this. Only matters when that report does not come.
+        interval: Math.max(150, Config.options.hacks.arbitraryRaceConditionDelay)
         repeat: false
         onTriggered: {
             root.refresh()
@@ -224,6 +239,7 @@ Singleton {
     Process {
         id: readProc
         property var buffer: []
+        property bool again: false
 
         command: [root.cliphistBinary, "list"]
 
@@ -234,6 +250,10 @@ Singleton {
         }
 
         onExited: (exitCode, exitStatus) => {
+            if (readProc.again) {
+                readProc.again = false
+                Qt.callLater(root.refresh)
+            }
             if (exitCode === 0) {
                 root.entries = readProc.buffer
                 root.dedupePinned()
@@ -248,6 +268,7 @@ Singleton {
         target: "cliphistService"
 
         function update(): void {
+            delayedUpdateTimer.stop()
             root.refresh()
         }
     }
