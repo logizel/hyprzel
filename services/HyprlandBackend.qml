@@ -66,8 +66,16 @@ Scope {
 
     Component.onCompleted: refresh()
 
+    // What windowList was last built from
+    property var _windows: null
+    property var _active: null
+
     function refresh() {
-        windowList = HyprlandData.windowList.map(normalizeWindow);
+        if (root._windows !== HyprlandData.windowList || root._active !== HyprlandData.activeWorkspace) {
+            root._windows = HyprlandData.windowList;
+            root._active = HyprlandData.activeWorkspace;
+            windowList = HyprlandData.windowList.map(normalizeWindow);
+        }
         workspaces = HyprlandData.workspaces;
         workspaceById = HyprlandData.workspaceById;
         activeWorkspace = HyprlandData.activeWorkspace;
@@ -76,8 +84,9 @@ Scope {
 
     Connections {
         target: HyprlandData
-        function onWindowListChanged() { root.refresh() }
-        function onWorkspacesChanged() { root.refresh() }
-        function onMonitorsChanged() { root.refresh() }
+        function onWindowListChanged() { Qt.callLater(root.refresh) }
+        function onWorkspacesChanged() { Qt.callLater(root.refresh) }
+        function onActiveWorkspaceChanged() { Qt.callLater(root.refresh) }
+        function onMonitorsChanged() { Qt.callLater(root.refresh) }
     }
 }

@@ -58,28 +58,16 @@ Singleton {
         repeat: false
         onTriggered: {
             if (WM.compositor !== "hyprland") return;
-            if (root._pendingClients) {
-                getClients.running = false;
-                getClients.running = true;
-                root._pendingClients = false;
-            }
-            if (root._pendingMonitors) {
-                getMonitors.running = false;
-                getMonitors.running = true;
-                root._pendingMonitors = false;
-            }
-            if (root._pendingLayers) {
-                getLayers.running = false;
-                getLayers.running = true;
-                root._pendingLayers = false;
-            }
-            if (root._pendingWorkspaces) {
-                getWorkspaces.running = false;
-                getWorkspaces.running = true;
-                getActiveWorkspace.running = false;
-                getActiveWorkspace.running = true;
-                root._pendingWorkspaces = false;
-            }
+            const kinds = [];
+            if (root._pendingClients) kinds.push("clients");
+            if (root._pendingMonitors) kinds.push("monitors");
+            if (root._pendingLayers) kinds.push("layers");
+            if (root._pendingWorkspaces) kinds.push("workspaces", "activeworkspace");
+            root._pendingClients = false;
+            root._pendingMonitors = false;
+            root._pendingLayers = false;
+            root._pendingWorkspaces = false;
+            root.fetch(kinds);
         }
     }
 
@@ -123,11 +111,7 @@ Singleton {
 
     Component.onCompleted: {
         if (WM.compositor === "hyprland") {
-            getClients.running = true;
-            getMonitors.running = true;
-            getLayers.running = true;
-            getWorkspaces.running = true;
-            getActiveWorkspace.running = true;
+            root.fetch(["clients", "monitors", "layers", "workspaces", "activeworkspace"]);
         }
     }
 
@@ -155,93 +139,91 @@ Singleton {
         }
     }
 
-    Process {
-        id: getClients
-        command: ["hyprctl", "clients", "-j"]
-        stdout: StdioCollector {
-            id: clientsCollector
-            onStreamFinished: {
-                try {
-                    root.windowList = JSON.parse(clientsCollector.text);
-                    let tempWinByAddress = {};
-                    for (var i = 0; i < root.windowList.length; ++i) {
-                        var win = root.windowList[i];
-                        tempWinByAddress[win.address] = win;
-                    }
-                    root.windowByAddress = tempWinByAddress;
-                    root.addresses = root.windowList.map(win => win.address);
-                } catch (e) {
-                    console.error("[HyprlandData] Failed to parse clients:", e);
-                }
+    // Asks Hyprland directly over its request socket. Starting hyprctl for this
+    // would cost several processes on every window event.
+    property list<string> _wanted: []    // kinds to ask for next
+    property list<string> _asked: []     // kinds the open request still has to answer
+    property var _lastReply: ({})
+
+    function fetch(kinds) {
+        root._wanted = [...new Set([...root._wanted, ...kinds])];
+        if (root._wanted.length > 0 && !requestSocket.connected && !retryTimer.running)
+            requestSocket.connected = true;
+    }
+
+    function handleReply(kind, text) {
+        if (root._lastReply[kind] === text) return;
+        try {
+            const data = JSON.parse(text);
+            switch (kind) {
+            case "clients": {
+                const byAddress = {};
+                for (const win of data) byAddress[win.address] = win;
+                root.windowList = data;
+                root.windowByAddress = byAddress;
+                root.addresses = data.map(win => win.address);
+                break;
             }
+            case "monitors": root.monitors = data; break;
+            case "layers": root.layers = data; break;
+            case "workspaces": {
+                const shown = data.filter(ws => ws.id >= 1 && ws.id <= 100);
+                const byId = {};
+                for (const ws of shown) byId[ws.id] = ws;
+                root.workspaces = shown;
+                root.workspaceById = byId;
+                root.workspaceIds = shown.map(ws => ws.id);
+                break;
+            }
+            case "activeworkspace": root.activeWorkspace = data; break;
+            }
+            root._lastReply[kind] = text;
+        } catch (e) {
+            console.error(`[HyprlandData] Failed to parse ${kind}:`, e);
         }
     }
 
-    Process {
-        id: getMonitors
-        command: ["hyprctl", "monitors", "-j"]
-        stdout: StdioCollector {
-            id: monitorsCollector
-            onStreamFinished: {
-                try {
-                    root.monitors = JSON.parse(monitorsCollector.text);
-                } catch (e) {
-                    console.error("[HyprlandData] Failed to parse monitors:", e);
-                }
+    Socket {
+        id: requestSocket
+        path: WM.compositor === "hyprland" ? Hyprland.requestSocketPath : ""
+
+        parser: SplitParser {
+            splitMarker: "\n\n\n"
+            onRead: data => {
+                if (root._asked.length === 0) return;
+                const kind = root._asked[0];
+                root._asked = root._asked.slice(1);
+                if (root._asked.length === 0) requestSocket.connected = false;
+                root.handleReply(kind, data);
             }
         }
-    }
 
-    Process {
-        id: getLayers
-        command: ["hyprctl", "layers", "-j"]
-        stdout: StdioCollector {
-            id: layersCollector
-            onStreamFinished: {
-                try {
-                    root.layers = JSON.parse(layersCollector.text);
-                } catch (e) {
-                    console.error("[HyprlandData] Failed to parse layers:", e);
-                }
+        onConnectionStateChanged: {
+            if (requestSocket.connected) {
+                root._asked = root._wanted;
+                root._wanted = [];
+                // The last reply of a batch has no end marker, so ask for one more that is not needed
+                requestSocket.write(`[[BATCH]]${root._asked.map(kind => "j/" + kind).join(";")};splash`);
+                requestSocket.flush();
+                return;
+            }
+            if (root._asked.length > 0) {
+                root._wanted = [...new Set([...root._asked, ...root._wanted])];
+                root._asked = [];
+                retryTimer.restart();
+            } else if (root._wanted.length > 0) {
+                Qt.callLater(() => root.fetch([]));
             }
         }
+        onError: retryTimer.restart()
     }
 
-    Process {
-        id: getWorkspaces
-        command: ["hyprctl", "workspaces", "-j"]
-        stdout: StdioCollector {
-            id: workspacesCollector
-            onStreamFinished: {
-                try {
-                    var rawWorkspaces = JSON.parse(workspacesCollector.text);
-                    root.workspaces = rawWorkspaces.filter(ws => ws.id >= 1 && ws.id <= 100);
-                    let tempWorkspaceById = {};
-                    for (var i = 0; i < root.workspaces.length; ++i) {
-                        var ws = root.workspaces[i];
-                        tempWorkspaceById[ws.id] = ws;
-                    }
-                    root.workspaceById = tempWorkspaceById;
-                    root.workspaceIds = root.workspaces.map(ws => ws.id);
-                } catch (e) {
-                    console.error("[HyprlandData] Failed to parse workspaces:", e);
-                }
-            }
-        }
-    }
-
-    Process {
-        id: getActiveWorkspace
-        command: ["hyprctl", "activeworkspace", "-j"]
-        stdout: StdioCollector {
-            id: activeWorkspaceCollector
-            onStreamFinished: {
-                try {
-                    root.activeWorkspace = JSON.parse(activeWorkspaceCollector.text);
-                } catch (e) {
-                    console.error("[HyprlandData] Failed to parse active workspace:", e);
-                }
-            }
+    Timer {
+        id: retryTimer
+        interval: 250
+        onTriggered: {
+            requestSocket.connected = false;
+            root.fetch([]);
         }
     }
 }
