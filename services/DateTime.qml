@@ -36,34 +36,33 @@ Singleton {
     property string uptime: "0h, 0m"
 
     Timer {
-        interval: 10
-        running: true
-        repeat: true
-        onTriggered: {
-            fileUptime.reload();
-            const textUptime = fileUptime.text();
-            const uptimeSeconds = Number(textUptime.split(" ")[0] ?? 0);
+        id: uptimeTimer
+        interval: 15000
+        onTriggered: fileUptime.reload()
+    }
 
-            // Convert seconds to days, hours, and minutes
-            const days = Math.floor(uptimeSeconds / 86400);
-            const hours = Math.floor((uptimeSeconds % 86400) / 3600);
-            const minutes = Math.floor((uptimeSeconds % 3600) / 60);
+    function updateUptime() {
+        const uptimeSeconds = Number(fileUptime.text().split(" ")[0] || 0);
 
-            // Build the formatted uptime string
-            let formatted = "";
-            if (days > 0)
-                formatted += `${days}d`;
-            if (hours > 0)
-            formatted += `${formatted ? ", " : ""}${hours}h`;
-            if (minutes > 0 || !formatted)
-                formatted += `${formatted ? ", " : ""}${minutes}m`;
-                uptime = formatted;
-                interval = Config.options?.resources?.updateInterval ?? 3000;
-        }
+        // Convert seconds to days, hours, and minutes
+        const days = Math.floor(uptimeSeconds / 86400);
+        const hours = Math.floor((uptimeSeconds % 86400) / 3600);
+        const minutes = Math.floor((uptimeSeconds % 3600) / 60);
+
+        const parts = [];
+        if (days > 0) parts.push(`${days}d`);
+        if (hours > 0) parts.push(`${hours}h`);
+        if (minutes > 0 || parts.length === 0) parts.push(`${minutes}m`);
+        uptime = parts.join(", ");
+
+        // Next check when the minute changes, sooner than that in case of a suspend
+        uptimeTimer.interval = Math.min(15000, (60 - uptimeSeconds % 60) * 1000 + 50);
+        uptimeTimer.restart();
     }
 
     FileView {
         id: fileUptime
         path: "/proc/uptime"
+        onLoaded: updateUptime()
     }
 }
