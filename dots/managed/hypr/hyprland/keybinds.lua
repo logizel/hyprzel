@@ -484,7 +484,7 @@ hl.bind("SUPER + X", hl.dsp.exec_cmd(textEditor), { description = "App: Text edi
 hl.bind("CTRL + SUPER + V", hl.dsp.exec_cmd(volumeMixer), { description = "App: Volume mixer" })
 hl.bind("SUPER + I", hl.dsp.global("quickshell:settingsToggle"), { description = "App: Settings app" })
 hl.bind("SUPER + Escape", hl.dsp.global("quickshell:settingsToggle"))
-hl.bind("CTRL + SHIFT + Escape", hl.dsp.exec_cmd(taskManager), { description = "App: Task manager" })
+hl.bind("CTRL + SHIFT + Escape", hl.dsp.global("quickshell:processesToggle"), { description = "App: Task manager" })
 
 --# Cursed stuff
 --## Make window not amogus large

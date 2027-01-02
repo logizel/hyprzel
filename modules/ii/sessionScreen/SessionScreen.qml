@@ -164,8 +164,8 @@ Scope {
                         buttonIcon: "browse_activity"
                         buttonText: Translation.tr("Task Manager")
                         onClicked: {
-                            Session.launchTaskManager();
                             sessionRoot.hide();
+                            GlobalStates.processesOpen = true;
                         }
                         onFocusChanged: {
                             if (focus)
