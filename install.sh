@@ -22,6 +22,8 @@ STATE="$HOME/.local/state/hyprzel"
 BACKUP="$STATE/backup"
 MANIFEST="$STATE/manifest" # kind <tab> sha256 <tab> path below ~/.config
 VENV="$HOME/.local/state/quickshell/.venv"
+DOLPHIN_LINK="$HOME/.local/bin/dolphin"
+DOLPHIN_ANSWER="$STATE/dolphin-look" # yes or no
 
 FONT_URL="https://raw.githubusercontent.com/end-4/google-sans-flex/251aa5abd30496368f634e54ce2a508fe5a2fdfa/GoogleSansFlex-VariableFont_GRAD%2CROND%2Copsz%2Cslnt%2Cwdth%2Cwght.ttf"
 FONT_SHA="2510a8b7a24beb1fe8163e9a49813ccfe96b5453444b9443d42665ca4fa320c9"
@@ -298,6 +300,41 @@ keep_current_setup() {
     fi
 }
 
+# --- File manager -----------------------------------------------------------
+
+# Asked before the packages, so the rest can run unattended
+ask_file_manager() {
+    if $UPDATE; then
+        # Only once, for installs from before this question existed
+        [ -f "$DOLPHIN_ANSWER" ] && return
+        { : </dev/tty; } 2>/dev/null || return
+    fi
+    local answer=no
+    printf '\n  The file manager (Dolphin) can show a blurred copy of your wallpaper as\n  its background. This only changes Dolphin.\n\n'
+    confirm "Do you want your file manager to look like this?" && answer=yes
+    mkdir -p "$STATE" && echo "$answer" >"$DOLPHIN_ANSWER"
+}
+
+is_our_dolphin() { [ "$(readlink "$DOLPHIN_LINK")" = "$LIVE/scripts/dolphin.sh" ]; }
+
+set_up_file_manager() {
+    if [ "$(cat "$DOLPHIN_ANSWER" 2>/dev/null)" != yes ]; then
+        is_our_dolphin && rm -f "$DOLPHIN_LINK"
+        return
+    fi
+    is_our_dolphin && return
+    step "Setting up the file manager"
+    if ! pacman -Q dolphin >/dev/null 2>&1; then
+        problem "Dolphin is not installed, so its background was not set up. Install it and run this again."
+    elif [ -e "$DOLPHIN_LINK" ] || [ -L "$DOLPHIN_LINK" ]; then
+        problem "There already is a ~/.local/bin/dolphin, so the Dolphin background was not set up."
+    elif mkdir -p "$(dirname "$DOLPHIN_LINK")" && ln -s "$LIVE/scripts/dolphin.sh" "$DOLPHIN_LINK"; then
+        info "Done."
+    else
+        problem "Could not write ~/.local/bin/dolphin"
+    fi
+}
+
 # --- System setup -----------------------------------------------------------
 
 set_up_system() {
@@ -397,9 +434,11 @@ main() {
     check_system
     if $UPDATE; then
         [ -f "$MANIFEST" ] || die "hyprzel was not installed with this installer, so there is nothing to update here."
+        ask_file_manager
         install_packages
         install_python
         install_configs
+        set_up_file_manager
         finish
         return
     fi
@@ -412,6 +451,7 @@ main() {
         exec bash "$LIVE/install.sh" --confirmed $($ASSUME_YES && echo --yes)
     fi
 
+    ask_file_manager
     install_packages
     check_hyprland
     install_fonts
@@ -420,6 +460,7 @@ main() {
     save_others
     install_configs
     keep_current_setup
+    set_up_file_manager
     set_up_system
     finish
 }

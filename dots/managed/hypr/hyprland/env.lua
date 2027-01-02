@@ -7,6 +7,12 @@ hl.env("ELECTRON_OZONE_PLATFORM_HINT", "auto")
 local xdg_data_dirs_old = os.getenv("XDG_DATA_DIRS") or ""
 hl.env("XDG_DATA_DIRS", home_dir .. "/.local/share/flatpak/exports/share:/var/lib/flatpak/exports/share:/usr/local/share:/usr/share:" .. xdg_data_dirs_old)
 
+-- Programs in ~/.local/bin, which not every login adds to the PATH
+local path_old = os.getenv("PATH") or "/usr/local/bin:/usr/bin"
+if not (":" .. path_old .. ":"):find(":" .. home_dir .. "/.local/bin:", 1, true) then
+    hl.env("PATH", home_dir .. "/.local/bin:" .. path_old)
+end
+
 -- Themes
 hl.env("QT_QPA_PLATFORM", "wayland;xcb")
 hl.env("QT_QPA_PLATFORMTHEME", "kde")

@@ -45,6 +45,9 @@ main() {
     fi
     find "$CONFIG_HOME/hypr" "$CONFIG_HOME/matugen" -type d -empty -delete 2>/dev/null
 
+    # The Dolphin background. A file of the user's own with that name stays.
+    [ "$(readlink "$HOME/.local/bin/dolphin")" = "$LIVE/scripts/dolphin.sh" ] && rm -f "$HOME/.local/bin/dolphin"
+
     [ -d "$LIVE" ] && mv "$LIVE" "$REMOVED/shell"
     mv "$STATE" "$REMOVED/state"
 
