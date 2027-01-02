@@ -53,6 +53,7 @@ Scope {
 
             PanelWindow { // top
                 screen: frameGroup.modelData
+                visible: root.frameVisibleFor("top")
                 exclusionMode: ExclusionMode.Normal
                 exclusiveZone: root.frameVisibleFor("top") ? root.frameThickness : 0
                 WlrLayershell.namespace: "quickshell:screenframe"
@@ -70,6 +71,7 @@ Scope {
 
             PanelWindow { // bottom
                 screen: frameGroup.modelData
+                visible: root.frameVisibleFor("bottom")
                 exclusionMode: ExclusionMode.Normal
                 exclusiveZone: root.frameVisibleFor("bottom") ? root.frameThickness : 0
                 WlrLayershell.namespace: "quickshell:screenframe"
@@ -87,6 +89,7 @@ Scope {
 
             PanelWindow { // left
                 screen: frameGroup.modelData
+                visible: root.frameVisibleFor("left")
                 exclusionMode: ExclusionMode.Normal
                 exclusiveZone: root.frameVisibleFor("left") ? root.frameThickness : 0
                 WlrLayershell.namespace: "quickshell:screenframe"
@@ -104,6 +107,7 @@ Scope {
 
             PanelWindow { // right
                 screen: frameGroup.modelData
+                visible: root.frameVisibleFor("right")
                 exclusionMode: ExclusionMode.Normal
                 exclusiveZone: root.frameVisibleFor("right") ? root.frameThickness : 0
                 WlrLayershell.namespace: "quickshell:screenframe"
