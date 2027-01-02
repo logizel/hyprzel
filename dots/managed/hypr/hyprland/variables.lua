@@ -4,6 +4,9 @@
 -- The folder within ~/.config/quickshell containing the config
 hl.env("qsConfig", "hyprzel")
 
+-- Starts the shell. The allocator options keep its RAM use down
+shellCommand = "env MALLOC_CONF=thp:never,narenas:4,dirty_decay_ms:3000,muzzy_decay_ms:0 qs -c $qsConfig"
+
 -- Apps
 -- PULL REQUESTS ADDING MORE WILL NOT BE ACCEPTED, CONFIG FOR YOURSELF
 terminal =

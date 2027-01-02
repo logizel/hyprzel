@@ -86,7 +86,7 @@ hl.bind(
 hl.bind("CTRL + SUPER + T", hl.dsp.exec_cmd(qsIsAlive .. " || " .. qsScripts .. "/colors/switchwall.sh"))
 hl.bind(
 	"CTRL + SUPER + R",
-	hl.dsp.exec_cmd("killall ydotool qs quickshell; qs -c $qsConfig &"),
+	hl.dsp.exec_cmd("killall ydotool qs quickshell; " .. shellCommand .. " &"),
 	{ description = "Shell: Restart widgets" }
 )
 

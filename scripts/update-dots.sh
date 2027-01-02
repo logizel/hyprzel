@@ -49,7 +49,9 @@ main() {
 
     killall qs 2>/dev/null || true
     sleep 0.5
-    setsid qs -c hyprzel >/tmp/qs.log 2>&1 < /dev/null &
+    # Same allocator options as shellCommand in hypr/hyprland/variables.lua
+    MALLOC_CONF=thp:never,narenas:4,dirty_decay_ms:3000,muzzy_decay_ms:0 \
+        setsid qs -c hyprzel >/tmp/qs.log 2>&1 < /dev/null &
     disown
 
     rm -rf "$OLD"
