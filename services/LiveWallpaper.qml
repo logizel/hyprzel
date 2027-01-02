@@ -27,6 +27,9 @@ Singleton {
     // What we last asked for
     property bool paused: false
 
+    readonly property bool wallpaperIsVideo: /\.(mp4|webm|mkv|avi|mov)$/.test(Config.options?.background.wallpaperPath ?? "")
+    onWallpaperIsVideoChanged: pollProc.running = true
+
     readonly property bool pauseOnBattery: Config.options?.background.liveWallpaper.pauseOnBattery ?? false
     readonly property real pauseBelowPercent: Config.options?.background.liveWallpaper.pauseBelowPercent ?? 0
 
@@ -76,7 +79,7 @@ Singleton {
     }
 
     Timer {
-        running: true
+        running: root.wallpaperIsVideo || root.available
         repeat: true
         interval: 4000
         onTriggered: pollProc.running = true

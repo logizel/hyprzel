@@ -75,6 +75,7 @@ noto-fonts-emoji
 [extra]
 easyeffects
 mpvpaper
+socat
 power-profiles-daemon
 ddcutil
 geoclue
