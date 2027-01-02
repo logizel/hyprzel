@@ -20,15 +20,26 @@ Scope {
     readonly property real sizeScale: Config.options.settings.style === "minimal" ? 0.75 : 1.0
     property bool isMinimal: Config.options.settings.style === "minimal"
 
+    readonly property bool isDashboard: Config.options.settings.style === "dashboard"
+    readonly property bool shown: GlobalStates.settingsOpen && !root.isDashboard
+
+    // The pages are heavy: build them on the first open, never for the dashboard
+    property bool contentLoaded: false
+    onShownChanged: if (root.shown) root.contentLoaded = true
+    onIsDashboardChanged: if (root.isDashboard) root.contentLoaded = false
+
     Component.onCompleted: {
         GlobalStates.settingsOpen = false;
+        Config.readWriteDelay = 0;
+        // Referenced so their lists are ready before the settings are first opened
+        void [Presets, ColorSchemes, Webapps];
     }
 
     Dashboard {}
 
     PanelWindow {
         id: panelWindow
-        visible: GlobalStates.settingsOpen && Config.options.settings.style !== "dashboard"
+        visible: root.shown
 
         function hide() {
             GlobalStates.settingsOpen = false;
@@ -107,7 +118,10 @@ Scope {
                 NumberAnimation { duration: 200; easing.type: Easing.OutCubic }
             }
 
+            readonly property var settingsContent: contentLoader.item
+
             Keys.onTabPressed: (event) => {
+            if (!settingsContent) return;
             const count = settingsContent.pages.length;
             settingsContent.currentPage = (settingsContent.currentPage + 1) % count;
             settingsContent.showingProfile = false;
@@ -115,6 +129,7 @@ Scope {
         }
 
         Keys.onBacktabPressed: (event) => {
+            if (!settingsContent) return;
             const count = settingsContent.pages.length;
             settingsContent.currentPage = (settingsContent.currentPage - 1 + count) % count;
             settingsContent.showingProfile = false;
@@ -160,9 +175,13 @@ Scope {
                 }
             }
 
-            SettingsContent {
-                id: settingsContent
+            Loader {
+                id: contentLoader
                 anchors.fill: parent
+                active: root.contentLoaded
+                sourceComponent: SettingsContent {
+                    scrimRadius: settingsWindow.radius
+                }
             }
         }
     }

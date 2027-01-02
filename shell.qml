@@ -29,6 +29,8 @@ ShellRoot {
         function onReadyChanged() {
             if (!Config.ready) return
 
+            if (WM.compositor === "hyprland") HyprlandConfig.applySavedOptions()
+
             if (WM.compositor === "niri") {
                 Config.options.background.lockWall = ""
                 Config.options.overview.enable = false

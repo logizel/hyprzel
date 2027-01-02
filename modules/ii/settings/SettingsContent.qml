@@ -17,6 +17,7 @@ Item {
     property int currentPage: 0
     property bool showingProfile: false
     property bool isMinimal: Config.options.settings.style === "minimal"
+    property real scrimRadius: 0
 
     function goToTarget(target) {
         const idx = root.pages.findIndex(p => p.id === target.page);
@@ -57,17 +58,6 @@ Item {
     }
     
     property var pages: SettingsPages.pages
-
-    Component.onCompleted: {
-        Config.readWriteDelay = 0
-        Qt.callLater(() => {
-            for (let i = 0; i < root.pages.length; i++) {
-                let loader = pagesRepeater.itemAt(i)
-                if (loader) loader.active = true
-            }
-            if (profileLoader) profileLoader.active = true
-        })
-    }
 
     ColumnLayout {
         anchors {
@@ -274,7 +264,7 @@ Item {
 
                     Loader {
                         id: profileLoader
-                        active: false
+                        active: root.showingProfile || item !== null
                         anchors.fill: parent
                         source: Qt.resolvedUrl("pages/Profile.qml")
 
@@ -306,6 +296,6 @@ Item {
 
     SettingsDialogs {
         anchors.fill: parent
-        scrimRadius: root.parent?.radius ?? 0
+        scrimRadius: root.scrimRadius
     }
 }
